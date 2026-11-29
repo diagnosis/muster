@@ -22,13 +22,29 @@ export class OutingsApi {
         const resp = await this.request.post('/api/outings', { data: input })
         return await unwrap<Outing>(resp)
     }
+    async cancel(outingId: string){
+        const resp = await this.request.post(`/api/outings/${outingId}/cancel`)
+        return await unwrap<ResponseMessage>(resp)
+    }
     async joinRequest(outingId:string, input: JoinRequestInput = defaultJoinRequest()): Promise<JoinRequest>{
         const resp = await this.request.post(`/api/outings/${outingId}/requests`, {data:input} )
         return await unwrap<JoinRequest>(resp)
     }
-    async acceptRequest(requestID:string){
-        const resp = await  this.request.post(`/api/requests/${requestID}/accept`)
+    async acceptRequest(requestId:string){
+        const resp = await  this.request.post(`/api/requests/${requestId}/accept`)
         return await unwrap<ResponseMessage>(resp)
+    }
+    async declineRequest(requestId:string){
+        const resp = await this.request.post(`/api/requests/${requestId}/decline`)
+        return await unwrap<ResponseMessage>(resp)
+    }
+    async removeMember(requestId:string){
+        const resp = await this.request.delete(`/api/requests/${requestId}/member`)
+        return await unwrap<ResponseMessage>(resp)
+    }
+    async editJoining(outingId: string, input:Partial<JoinRequestInput>){
+        const resp = await this.request.patch(`/api/outings/${outingId}/requests/me`, {data:input})
+        return await unwrap<JoinRequest>(resp)
     }
 }
 

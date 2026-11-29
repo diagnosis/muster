@@ -32,4 +32,5 @@ export const SLOT_MESSAGE = {
 
 export const SLOT_FULL_WARNING = "⚠️This outing is full — you can still request in case a spot opens."
 
-
+export const MODAL_FULL_ERROR = "outing is full or request is not pending"
+export const MODAL_FULL_WARNING = "⚠️ Looks like there isn't room for 1 right now."
