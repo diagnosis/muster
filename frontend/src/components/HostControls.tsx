@@ -127,13 +127,13 @@ export function HostControls({ outingId, detail }: HostControlsProps) {
 
   return (
     <div className={styles.host}>
-      {requestsError && <p className={styles.error}>{requestsError.message}</p>}
+      {requestsError && <p role={"alert"} className={styles.error}>{requestsError.message}</p>}
       {requestsPending && <p>requests loading...</p>}
       {rosterLocked ? (
         requests &&
         requests.length > 0 && (
           <div className={styles.lockedNote}>
-            <p className={styles.lockedTitle}>
+            <p data-testid={"requests-locked"} className={styles.lockedTitle}>
               {requests.length} request{requests.length > 1 ? 's were' : ' was'} still waiting when
               this started
             </p>
@@ -141,8 +141,8 @@ export function HostControls({ outingId, detail }: HostControlsProps) {
           </div>
         )
       ) : (
-        <>
-          <h2 className={styles.subheading}>Requests</h2>
+        <section aria-labelledby={"requests-heading"}>
+          <h2 id={"requests-heading"} className={styles.subheading}>Requests</h2>
           <div className={styles.filter} role="tablist" aria-label="Filter requests by status">
             {(['requested', 'declined', 'removed'] as const).map((s) => (
               <button
@@ -161,9 +161,13 @@ export function HostControls({ outingId, detail }: HostControlsProps) {
           {requests && requests.length > 0 ? (
             <div className={styles.requestList}>
               {requests.map((r) => (
-                <div key={r.id} className={styles.requestItem}>
+                <div data-testid={"request-item"} key={r.id} className={styles.requestItem}>
                   {status === 'requested' ? (
-                    <button className={styles.requestRow} onClick={() => setSelectedRequest(r)}>
+                    <button className={styles.requestRow} onClick={() => {
+                      acceptMutation.reset()
+                      declineMutation.reset()
+                      setSelectedRequest(r)
+                    }}>
                       <span className={styles.reqName}>{r.hiker_name}</span> requests as {r.role}
                       {r.guests > 0 && ` and brings ${r.guests} guest${r.guests > 1 ? 's' : ''}`}
                     </button>
@@ -184,6 +188,7 @@ export function HostControls({ outingId, detail }: HostControlsProps) {
                       </div>
                       <button
                         className={styles.restoreBtn}
+                        aria-label={`Restore ${r.hiker_name}`}
                         onClick={() => restoreMutation.mutate(r.id)}
                         disabled={restoreMutation.isPending}
                       >
@@ -210,13 +215,15 @@ export function HostControls({ outingId, detail }: HostControlsProps) {
               ))}
             </div>
           ) : (
-            <p className={styles.empty}>{emptyCopy[status]}</p>
+            <p data-testid={"requests-empty"} className={styles.empty}>{emptyCopy[status]}</p>
           )}
-          {restoreMutation.error && <p className={styles.error}>{restoreMutation.error.message}</p>}
-        </>
+          {restoreMutation.error && <p role={"alert"} className={styles.error}>{restoreMutation.error.message}</p>}
+        </section>
       )}
       {selectedRequest && (
-        <Modal title={selectedRequest.hiker_name} onClose={() => setSelectedRequest(null)}>
+        <Modal title={selectedRequest.hiker_name} onClose={() => {
+          setSelectedRequest(null)
+        }}>
           <Link
             className={styles.profileLink}
             to="/hikers/$id"
@@ -260,7 +267,7 @@ export function HostControls({ outingId, detail }: HostControlsProps) {
           </p>
 
           {wontFit && (
-            <p className={styles.warn}>
+            <p role={"status"} className={styles.warn}>
               ⚠️ Looks like there isn't room for {1 + selectedRequest.guests} right now.
             </p>
           )}
@@ -279,8 +286,8 @@ export function HostControls({ outingId, detail }: HostControlsProps) {
               Decline
             </button>
           </div>
-          {acceptMutation.error && <p className={styles.error}>{acceptMutation.error.message}</p>}
-          {declineMutation.error && <p className={styles.error}>{declineMutation.error.message}</p>}
+          {acceptMutation.error && <p role={"alert"} className={styles.error}>{acceptMutation.error.message}</p>}
+          {declineMutation.error && <p role={"alert"} className={styles.error}>{declineMutation.error.message}</p>}
         </Modal>
       )}
 
