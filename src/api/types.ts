@@ -128,3 +128,25 @@ export interface JoinRequest {
     updated_at: string
 }
 
+
+export interface OutingComment {
+    id: string
+    outing_id: string
+    hiker_id: string
+    parent_id: string | null
+    body: string
+    created_at: string
+}
+
+export interface CommentView extends OutingComment {
+    deleted: boolean
+    author_name: string
+    like_count: number
+    liked_by_me: boolean
+}
+export interface ListCommentResponse{
+    comments:CommentView[]
+}
+
+
+

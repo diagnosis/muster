@@ -11,6 +11,7 @@ import {VerifyEmailPage} from "@pages/VerifyEmailPage";
 import {ResetPasswordPage} from "@pages/ResetPasswordPage";
 import {BrowseOutingsPage} from "@pages/BrowseOutingPage";
 import {OutingDetailsPage} from "@pages/OutingDetailsPage";
+import {CommentsApi} from "@api/comments";
 
 export interface Actor{
     hiker: Hiker
@@ -19,6 +20,7 @@ export interface Actor{
     dispose: () => Promise<void>
     auth: AuthApi
     outings: OutingsApi
+    comments: CommentsApi
 }
 
 type Fixtures = {
@@ -55,13 +57,14 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
             const ctx = await request.newContext({})
              const auth = new AuthApi(ctx)
              const outings = new OutingsApi(ctx)
+             const comments = new CommentsApi(ctx)
              let hiker = await auth.signup(input)
              if (verified) {
                  const token = await db.mintVerification(hiker.id)
                  await auth.verifyEmail(token)
                  hiker = await auth.login({ email: input.email, password: input.password })
              }
-             const actor: Actor = { hiker, ctx, password: input.password, dispose: () => ctx.dispose(), auth, outings }
+             const actor: Actor = { hiker, ctx, password: input.password, dispose: () => ctx.dispose(), auth, outings, comments }
              created.push(actor)
              return actor
         } )

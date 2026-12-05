@@ -28,6 +28,7 @@ export class OutingDetailsPage{
     readonly capacityNote: Locator
     readonly notesSection: Locator
     readonly notes: Locator
+    readonly cancelledBadge: Locator
 
     // status box
     readonly slotSection: Locator
@@ -70,6 +71,7 @@ export class OutingDetailsPage{
         this.terrain = this.main.getByTestId("outing-terrain")
         this.pace = this.main.getByTestId("outing-pace")
         this.cost = this.main.getByTestId("outing-cost")
+        this.cancelledBadge = this.main.getByTestId("outing-cancelled")
 
         // notes section
         this.notesSection = this.main.getByRole("region", {name:"Notes"})
@@ -192,11 +194,11 @@ export class OutingDetailsPage{
         await expect(this.modal.root).toBeHidden();
     }
 
-    /** "Cancel outing" uses a native confirm(); this accepts it. */
-    async cancelOuting() {
-        this.page.once('dialog', (dialog) => dialog.accept());
+    /** "Cancel outing" opens a native confirm(); answer it with accept (default) or dismiss. */
+    async cancelOuting(action: "accept" | "dismiss" = "accept") {
+        this.page.once('dialog', (dialog) => dialog[action]());
         await this.host.cancelOuting.click();
-        await expect(this.host.cancelOuting).toBeHidden();
+        if (action === "accept") await expect(this.host.cancelOuting).toBeHidden();
     }
 
     async editOuting() {

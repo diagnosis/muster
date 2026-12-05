@@ -1,6 +1,6 @@
 import {test, expect} from "@fixtures/index";
 import {uniqueOuting} from "@data/outings";
-import {MODAL_FULL_ERROR, MODAL_FULL_WARNING} from "@data/copy";
+import {MODAL_FULL_ERROR, MODAL_FULL_WARNING, SLOT_MESSAGE} from "@data/copy";
 
 test.describe("host reviews requests", ()=>{
     test("accepted hiker will be moved to member", async ({createActor, loginAs, detailsPage})=>{
@@ -174,7 +174,7 @@ test.describe("host reviews requests", ()=>{
         await expect(detailsPage.withdraw).toBeVisible() // proves the locator
 
         await host.outings.cancel(outing.id)
-        await page.reload()
+        await page.reload({ waitUntil: 'domcontentloaded' })
 
         await expect(detailsPage.slotMessage).toHaveText("This outing was cancelled")
         await expect(detailsPage.withdraw).toBeHidden()
@@ -194,6 +194,38 @@ test.describe("host reviews requests", ()=>{
 
         await expect(detailsPage.slotMessage).toHaveText("This outing was cancelled", { timeout: 15_000 })
         await expect(detailsPage.withdraw).toBeHidden()
+    })
+
+    test("Confirming the dialog cancels the outing and removes the host controls", async ({ createActor, loginAs, detailsPage }) => {
+        const host = await createActor()
+        const outing = await host.outings.create(uniqueOuting({ host_seats: 4, max_size: 6 }))
+
+        await loginAs(host)
+        await detailsPage.goto(outing.id)
+        await expect(detailsPage.host.cancelOuting).toBeVisible()
+
+        await detailsPage.cancelOuting()
+
+        await expect(detailsPage.slotMessage).toHaveText(SLOT_MESSAGE.cancelled)
+        await expect(detailsPage.cancelledBadge).toBeVisible()
+        await expect(detailsPage.host.hostSection).toBeHidden()
+    })
+
+    test("Dismissing the dialog leaves the outing open", async ({ createActor, loginAs, detailsPage }) => {
+        const host = await createActor()
+        const outing = await host.outings.create(uniqueOuting({ host_seats: 4, max_size: 6 }))
+
+        await loginAs(host)
+        await detailsPage.goto(outing.id)
+        await expect(detailsPage.host.cancelOuting).toBeVisible()
+
+        await detailsPage.cancelOuting("dismiss")
+
+        // load the page again so the check reflects the server, not the page as it was
+        await detailsPage.goto(outing.id)
+        await expect(detailsPage.host.cancelOuting).toBeVisible()
+        await expect(detailsPage.host.hostSection).toBeVisible()
+        await expect(detailsPage.cancelledBadge).toBeHidden()
     })
 
 })

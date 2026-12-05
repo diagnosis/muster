@@ -30,7 +30,7 @@ export class OutingsApi {
         const resp = await this.request.post(`/api/outings/${outingId}/requests`, {data:input} )
         return await unwrap<JoinRequest>(resp)
     }
-    async acceptRequest(requestId:string){
+    async acceptRequest(requestId: string){
         const resp = await  this.request.post(`/api/requests/${requestId}/accept`)
         return await unwrap<ResponseMessage>(resp)
     }
@@ -45,6 +45,10 @@ export class OutingsApi {
     async editJoining(outingId: string, input:Partial<JoinRequestInput>){
         const resp = await this.request.patch(`/api/outings/${outingId}/requests/me`, {data:input})
         return await unwrap<JoinRequest>(resp)
+    }
+    async withdrawRequest(outingId:String){
+        const resp = await this.request.delete(`/api/outings/${outingId}/requests/me`)
+        return await unwrap<ResponseMessage>(resp)
     }
 }
 

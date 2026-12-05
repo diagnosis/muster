@@ -28,9 +28,23 @@ export const WEAK_PASSWORDS =
 
 export const SLOT_MESSAGE = {
     requested: 'Requested — waiting on host',
+    cancelled: "This outing was cancelled",
+    accepted: "You're going! 🎉",
+    declined: "The host declined this request.",
+    removed: "The host removed you from this outing.",
 } as const
 
 export const SLOT_FULL_WARNING = "⚠️This outing is full — you can still request in case a spot opens."
 
 export const MODAL_FULL_ERROR = "outing is full or request is not pending"
 export const MODAL_FULL_WARNING = "⚠️ Looks like there isn't room for 1 right now."
+
+export const CAPACITY_NOTE = {
+    full: "This outing is full.",
+    no_seats_left: "No seats left — a driver could open more spots. 🚗",
+    seats_short_2: "⚠️ 2 more seats needed — join as a driver?",
+    seats_short_1: "⚠️ 1 more seat needed — join as a driver?",
+}
+
+export const COMMENT_EMPTY = "No comments yet - start the conversation."
+export const COMMENT_REMOVED = "[comment removed]"
