@@ -24,7 +24,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-      <ReactQueryDevtools initialIsOpen={false} />
+        {import.meta.env.DEV && !navigator.webdriver && <ReactQueryDevtools />}
     </QueryClientProvider>
   </StrictMode>,
 )

@@ -25,22 +25,22 @@ export function Comments({ outingId, hostId, canComment }: CommentsProp) {
   const { data, error, isError, isPending } = useListComments(outingId)
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
   if (isPending) return <p>Loading comments…</p>
-  if (isError) return <p>{error.message}</p>
+  if (isError) return <p role="alert">{error.message}</p>
   const comments = data.comments
   const topLevel = comments.filter((c) => c.parent_id == null)
   const repliesOf = (id: string) => comments.filter((c) => c.parent_id === id)
   return (
-    <section className={styles.section}>
-      <h2 className={styles.subheading}>Discussion</h2>
+    <section aria-labelledby={"discussion-heading"} className={styles.section}>
+      <h2 id={"discussion-heading"} className={styles.subheading}>Discussion</h2>
       <div className={styles.thread}>
         {topLevel.length === 0 && (
-          <p className={styles.meta}>
+          <p data-testid={"comment-empty"} className={styles.meta}>
             {canComment ? 'No comments yet - start the conversation.' : 'No comments were posted.'}
           </p>
         )}
         {topLevel.length > 0 &&
           topLevel.map((c) => (
-            <div key={c.id}>
+            <div data-testid={"comment-thread"} key={c.id}>
               <CommentRow
                 c={c}
                 outingId={outingId}
@@ -54,7 +54,7 @@ export function Comments({ outingId, hostId, canComment }: CommentsProp) {
                   onDone={() => setReplyingTo(null)}
                 />
               )}
-              <div className={styles.replies}>
+              <div  data-testid={"comment-replies"} className={styles.replies}>
                 {repliesOf(c.id).map((rc) => (
                   <CommentRow key={rc.id} c={rc} outingId={outingId} hostId={hostId} />
                 ))}
@@ -102,7 +102,7 @@ function CommentRow({
           </Link>{' '}
           · <time>{relativeTime(c.created_at)}</time>
         </div>
-        <p className={c.deleted ? `${styles.body} ${styles.stub}` : styles.body}>
+        <p data-testid={"comment-body"} className={c.deleted ? `${styles.body} ${styles.stub}` : styles.body}>
           {c.deleted ? COMMENT_REMOVED : c.body}
         </p>
         {!c.deleted && (
@@ -121,7 +121,7 @@ function CommentRow({
                 Reply
               </button>
             )}
-            {isError && <span className={styles.meta}>{likeErr?.message}</span>}
+            {isError && <span role="alert" className={styles.meta}>{likeErr?.message}</span>}
             {canDelete && (
               <button
                 className={styles.actionBtn}
@@ -156,7 +156,7 @@ function CommentRow({
                   Never mind
                 </button>
               </div>
-              {del.isError && <p className={styles.error}>{del.error.message}</p>}
+              {del.isError && <p role="alert" className={styles.error}>{del.error.message}</p>}
             </div>
           </Modal>
         )}
@@ -179,6 +179,7 @@ function CommentForm({
   return (
     <form
       className={styles.form}
+      aria-label={parentID?"Reply":"Add Comment"}
       onSubmit={(e) => {
         e.preventDefault()
         add.mutate(
@@ -196,6 +197,7 @@ function CommentForm({
         rows={1}
         className={styles.textarea}
         value={body}
+        aria-label={parentID ? 'Write a reply' : 'Add to the discussion'}
         placeholder={`${parentID ? 'Write a reply...' : 'Add to the discussion'}`}
         onChange={(e) => setBody(e.target.value)}
       ></textarea>
@@ -206,7 +208,7 @@ function CommentForm({
           disabled={add.isPending || !body.trim()}
         >{`${parentID ? 'Post reply' : 'Post'}`}</button>
       </div>
-      {add.isError && <p className={styles.error}>{add.error.message}</p>}
+      {add.isError && <p role={"alert"} className={styles.error}>{add.error.message}</p>}
     </form>
   )
 }

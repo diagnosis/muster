@@ -255,7 +255,7 @@ export function OutingDetailPage() {
           </p>
         )}
         {!isFull && detail.seats_short > 0 && (
-          <p role="status">⚠️ {detail.seats_short} more seats needed — join as a driver?</p>
+          <p role="status">⚠️ {detail.seats_short} more seat{detail.seats_short>1?"s":""} needed — join as a driver?</p>
         )}
         {!isFull && detail.seats_short === 0 && detail.spots_left === 0 && (
           <p role={'status'}>No seats left — a driver could open more spots. 🚗</p>
