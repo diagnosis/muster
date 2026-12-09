@@ -12,6 +12,7 @@ import {ResetPasswordPage} from "@pages/ResetPasswordPage";
 import {BrowseOutingsPage} from "@pages/BrowseOutingPage";
 import {OutingDetailsPage} from "@pages/OutingDetailsPage";
 import {CommentsApi} from "@api/comments";
+import {OutingFormPage} from "@pages/OutingFormPage";
 
 export interface Actor{
     hiker: Hiker
@@ -34,6 +35,7 @@ type Fixtures = {
     resetPasswordPage: ResetPasswordPage
     browsePage: BrowseOutingsPage
     detailsPage: OutingDetailsPage
+    outingForm: OutingFormPage
 }
 
 type WorkerFixtures = {
@@ -112,6 +114,10 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     detailsPage: async ({page}, use)=>{
         const details = new OutingDetailsPage(page)
         await use(details)
+    },
+    outingForm: async({page}, use)=>{
+        const outingForm = new OutingFormPage(page)
+        await use(outingForm)
     }
 
 

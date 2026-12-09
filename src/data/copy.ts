@@ -32,6 +32,8 @@ export const SLOT_MESSAGE = {
     accepted: "You're going! 🎉",
     declined: "The host declined this request.",
     removed: "The host removed you from this outing.",
+    started: "This outing has already started.",
+    hosting: "You're hosting"
 } as const
 
 export const SLOT_FULL_WARNING = "⚠️This outing is full — you can still request in case a spot opens."

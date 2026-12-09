@@ -211,27 +211,34 @@ export class OutingDetailsPage{
     async postComment(text: string) {
         await this.comments.input.fill(text);
         await this.comments.post.click();
-        await expect(this.comments.comment(text).root).toBeVisible();
+        await expect(this.comments.commentWithText(text).root).toBeVisible();
     }
 
     async replyTo(commentText: string, reply: string) {
-        await this.comments.comment(commentText).reply.click();
+        await this.comments.commentWithText(commentText).reply.click();
         await this.comments.replyInput.fill(reply);
         await this.comments.postReply.click();
-        await expect(this.comments.comment(reply).root).toBeVisible();
+        await expect(this.comments.commentWithText(reply).root).toBeVisible();
     }
 
     /** Toggles the like; asserts the pressed state flipped. */
     async toggleLike(commentText: string) {
-        const like = this.comments.comment(commentText).like;
+        const like = this.comments.commentWithText(commentText).like;
         const before = await like.getAttribute('aria-pressed');
         await like.click();
         await expect(like).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true');
     }
 
     async deleteComment(commentText: string) {
-        await this.comments.comment(commentText).delete.click();
+        await this.comments.commentWithText(commentText).delete.click();
         await this.modal.confirm.click();
         await expect(this.modal.root).toBeHidden();
     }
+
+    async gotoLive(outingId: string) {
+        const streamOpen = this.page.waitForResponse((r) => r.url().includes("/api/events"))
+        await this.goto(outingId)
+        await streamOpen
+    }
+
 }
