@@ -1,5 +1,4 @@
 /* /src/index.css */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 @import './styles/base.css';
 :root {
   /* brand */
@@ -31,8 +30,8 @@
   --space-8: 2rem;
 
   /* type families */
-  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --font-body: 'Source Sans 3', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-body: 'Source Sans 3 Variable', system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* type scale */

@@ -37,14 +37,14 @@ function ProfileCard({ hiker, isMe }: ProfileCardProps) {
   const subtitle = [hiker.experience, hiker.home_area].filter(Boolean).join(' · ')
 
   return (
-    <article className={styles.card}>
+    <article aria-labelledby={"hiker-card-name"} className={styles.card}>
       <header className={styles.header}>
         <span className={styles.avatar} aria-hidden="true">
           {initial(hiker.name)}
         </span>
         <div className={styles.identity}>
-          <h1 className={styles.name}>{hiker.name}</h1>
-          <p className={styles.subtitle}>{subtitle}</p>
+          <h1 id={"hiker-card-name"} className={styles.name}>{hiker.name}</h1>
+          <p data-testid={"card-subtitle"} className={styles.subtitle}>{subtitle}</p>
         </div>
         {isMe ? (
           <Link className="btn btn-outline" to="/me/profile">
@@ -72,7 +72,7 @@ function ProfileCard({ hiker, isMe }: ProfileCardProps) {
         )}
       </header>
 
-      {hiker.bio && <p className={styles.bio}>{hiker.bio}</p>}
+      {hiker.bio && <p data-testid={"card-bio"} className={styles.bio}>{hiker.bio}</p>}
 
       <dl className={styles.stats}>
         <div className={styles.stat}>
@@ -88,7 +88,7 @@ function ProfileCard({ hiker, isMe }: ProfileCardProps) {
           <dd>{memberSince(hiker.member_since)}</dd>
         </div>
       </dl>
-      {startDM.isError && <p className={styles.error}>{startDM.error.message}</p>}
+      {startDM.isError && <p role={"alert"} className={styles.error}>{startDM.error.message}</p>}
     </article>
   )
 }

@@ -7,6 +7,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
+import '@fontsource-variable/source-sans-3'
+import '@fontsource-variable/source-sans-3/wght-italic.css'
+import '@fontsource-variable/bricolage-grotesque'
 
 const queryClient = new QueryClient()
 const router = createRouter({
