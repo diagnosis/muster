@@ -13,6 +13,7 @@ export class OutingCard{
     readonly pace: Locator;
     readonly cost: Locator;
     readonly liveBadge: Locator;
+    readonly outingLabel: Locator;
 
     constructor(readonly root: Locator) {
 
@@ -25,6 +26,7 @@ export class OutingCard{
         this.pace = root.getByTestId('outing-pace')
         this.cost = root.getByTestId('outing-cost')
         this.liveBadge = root.getByTestId('outing-live')
+        this.outingLabel = root.getByTestId("outing-label")
     }
 
     async open(){

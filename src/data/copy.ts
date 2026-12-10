@@ -50,3 +50,11 @@ export const CAPACITY_NOTE = {
 
 export const COMMENT_EMPTY = "No comments yet - start the conversation."
 export const COMMENT_REMOVED = "[comment removed]"
+
+export const MY_OUTINGS_EMPTY = "Nothing coming up. Host a hike or find one to join.Create outing"
+export const OUTING_LABEL = {
+    hosting: "You're hosting",
+    going: "You're going",
+    asked: "You asked",
+    went: "You went"
+}

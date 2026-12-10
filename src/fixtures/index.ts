@@ -13,6 +13,9 @@ import {BrowseOutingsPage} from "@pages/BrowseOutingPage";
 import {OutingDetailsPage} from "@pages/OutingDetailsPage";
 import {CommentsApi} from "@api/comments";
 import {OutingFormPage} from "@pages/OutingFormPage";
+import {MyOutingsPage} from "@pages/MyOutingsPage";
+import {ProfilePage} from "@pages/ProfilePage";
+import {HikerCardPage} from "@pages/HikerCardPage";
 
 export interface Actor{
     hiker: Hiker
@@ -36,6 +39,9 @@ type Fixtures = {
     browsePage: BrowseOutingsPage
     detailsPage: OutingDetailsPage
     outingForm: OutingFormPage
+    myOutings: MyOutingsPage
+    profile: ProfilePage
+    hikerCard: HikerCardPage
 }
 
 type WorkerFixtures = {
@@ -118,6 +124,18 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     outingForm: async({page}, use)=>{
         const outingForm = new OutingFormPage(page)
         await use(outingForm)
+    },
+    myOutings: async({page}, use)=>{
+        const myOutings = new MyOutingsPage(page)
+        await use(myOutings)
+    },
+    profile: async({page}, use)=>{
+        const profile = new ProfilePage(page)
+        await use(profile)
+    },
+    hikerCard: async ({page}, use)=>{
+        const card = new HikerCardPage(page)
+        await use(card)
     }
 
 
