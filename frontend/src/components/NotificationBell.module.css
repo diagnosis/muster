@@ -62,6 +62,13 @@
   gap: 2px;
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  border-radius: 0;
 }
 .notifRow:last-child {
   border-bottom: 0;
@@ -98,4 +105,8 @@
   padding: var(--space-6) var(--space-4);
   text-align: center;
   color: var(--color-text-muted);
+}
+
+.notifTitle {
+  font: inherit;
 }

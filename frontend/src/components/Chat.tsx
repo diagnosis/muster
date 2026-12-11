@@ -41,16 +41,16 @@ export function Chat({
   }
 
   return (
-    <div className={styles.chat}>
-      <div className={styles.messages}>
-        {list.length === 0 && <p className={styles.empty}>No messages yet.</p>}
+    <div data-testid={"chat"} className={styles.chat}>
+      <div role={"log"} aria-label={"Messages"} className={styles.messages}>
+        {list.length === 0 && <p data-testid="chat-empty" className={styles.empty}>No messages yet.</p>}
         {list.map((m) => {
           const mine = m.hiker_id === me.id
           const canDelete = mine || canModerate
           const isSelected = selected === m.id
           return (
-            <div key={m.id} className={`${styles.message} ${mine ? styles.mine : styles.theirs}`}>
-              {!mine && showAuthors && <span className={styles.author}>{nameFor(m.hiker_id)}</span>}
+            <div data-testid="chat-message" key={m.id} className={`${styles.message} ${mine ? styles.mine : styles.theirs}`}>
+              {!mine && showAuthors && <span data-testid="chat-author" className={styles.author}>{nameFor(m.hiker_id)}</span>}
               <div className={styles.row}>
                 {canDelete && isSelected && (
                   <button
@@ -61,13 +61,13 @@ export function Chat({
                       })
                     }
                     disabled={deleteMessage.isPending}
-                    aria-label={`delete message ${m.id}`}
+                    aria-label={`Delete message`}
                   >
                     <TrashIcon />
                   </button>
                 )}
                 {canDelete ? (
-                  <button
+                  <button data-testid="chat-body"
                     type="button"
                     className={`${styles.bubble} ${styles.bubbleBtn} ${isSelected ? styles.bubbleSelected : ''}`}
                     aria-expanded={isSelected}
@@ -76,7 +76,7 @@ export function Chat({
                     {m.body}
                   </button>
                 ) : (
-                  <p className={styles.bubble}>{m.body}</p>
+                  <p data-testid="chat-body" className={styles.bubble}>{m.body}</p>
                 )}
               </div>
               <time className={styles.time} dateTime={m.created_at}>
@@ -86,12 +86,13 @@ export function Chat({
           )
         })}
       </div>
-      {postMessage.isError && (
-        <p className={styles.sendError} role="alert">
-          {postMessage.error.message}
-        </p>
+      {(postMessage.error ?? deleteMessage.error) && (
+          <p className={styles.sendError} role="alert">
+            {(postMessage.error ?? deleteMessage.error)?.message}
+          </p>
       )}
       <form
+        aria-label={"Send a message"}
         className={`${styles.composer} ${canPost ? '' : styles.composerDisabled}`}
         onSubmit={(e) => {
           e.preventDefault()
@@ -101,7 +102,7 @@ export function Chat({
         <textarea
           className={styles.input}
           rows={1}
-          aria-label="chat-box"
+          aria-label="Message"
           enterKeyHint="send"
           disabled={!canPost}
           value={body}

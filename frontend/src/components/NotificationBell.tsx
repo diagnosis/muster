@@ -65,13 +65,13 @@ export function NotificationBell() {
         onClick={() => setOpen((o) => !o)}
       >
         <BellIcon />
-        {count > 0 && <span className={styles.badge}>{count}</span>}
+        {count > 0 && <span data-testid={"bell-count"} className={styles.badge}>{count}</span>}
       </button>
 
       {open && (
-        <div className={styles.notifDropdown}>
+        <section aria-labelledby={"notification-header"} className={styles.notifDropdown}>
           <div className={styles.notifHead}>
-            <span>Notifications</span>
+            <h2 className={styles.notifTitle} id={"notification-header"}>Notifications</h2>
             {count > 0 && (
               <button
                 className={styles.markAll}
@@ -82,43 +82,46 @@ export function NotificationBell() {
               </button>
             )}
           </div>
-          {markAllReadMutation.isError && (
-            <p className={'error'}>{markAllReadMutation.error.message}</p>
+          {(markAllReadMutation.error ?? markRead.error) && (
+              <p role="alert" className="error">
+                {(markAllReadMutation.error ?? markRead.error)?.message}
+              </p>
           )}
-          <ul className={styles.notifList}>
             {notifications.length === 0 ? (
-              <p className={styles.notifEmpty}>You're all caught up.</p>
+              <p data-testid={"notification-empty"} className={styles.notifEmpty}>You're all caught up.</p>
             ) : (
               <ul className={styles.notifList}>
                 {notifications.map((n) => (
-                  <li
-                    key={n.id}
-                    className={n.read_at ? styles.notifRow : `${styles.notifRow} ${styles.unread}`}
-                    onClick={() => {
-                      if (!n.read_at) markRead.mutate(n.id)
-                      const outingId = n.payload?.outing_id
-                      const convId = n.payload?.conversation_id
-                      if (convId)
-                        navigate({
-                          to: '/conversations/$id',
-                          params: { id: String(convId) },
-                        })
-                      else if (outingId)
-                        navigate({
-                          to: '/outings/$id',
-                          params: { id: String(outingId) },
-                        })
-                      setOpen(false) // close the dropdown after navigating
-                    }}
-                  >
-                    <span>{notificationText(n)}</span>
-                    <time className={styles.notifTime}>{relativeTime(n.created_at)}</time>
-                  </li>
+                    <li  key={n.id}>
+                      <button
+                        className={n.read_at ? styles.notifRow : `${styles.notifRow} ${styles.unread}`}
+                        onClick={() => {
+                          if (!n.read_at) markRead.mutate(n.id)
+                          const outingId = n.payload?.outing_id
+                          const convId = n.payload?.conversation_id
+                          if (convId)
+                            navigate({
+                              to: '/conversations/$id',
+                              params: { id: String(convId) },
+                            })
+                          else if (outingId)
+                            navigate({
+                              to: '/outings/$id',
+                              params: { id: String(outingId) },
+                            })
+                          setOpen(false) // close the dropdown after navigating
+                        }}
+                      >
+                        {!n.read_at && <span className="visually-hidden">Unread</span>}
+                        <span>{notificationText(n)}</span>
+                        <time className={styles.notifTime}>{relativeTime(n.created_at)}</time>
+                      </button>
+                    </li>
                 ))}
               </ul>
             )}
-          </ul>
-        </div>
+
+        </section>
       )}
     </div>
   )
