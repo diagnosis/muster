@@ -28,3 +28,14 @@ export async function unwrap<T>(resp: APIResponse):Promise<T>{
     const body = (await resp.json()) as ApiEnvelope<T>
     return body.data
 }
+
+export async function assertOk(resp: APIResponse): Promise<void> {
+    if (resp.ok()) return
+    const text = await resp.text()
+    let apiErr: ApiErrorDetails | null = null
+    try {
+        apiErr = (JSON.parse(text) as ApiErrorBody).error ?? null
+    } catch {
+    }
+    throw new ApiError(resp.status(), apiErr, text)
+}

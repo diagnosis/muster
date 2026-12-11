@@ -43,7 +43,7 @@ test.describe("My outings", ()=>{
         const declined = await host.outings.create()
         await host.outings.declineRequest((await hiker.outings.joinRequest(declined.id)).id)
         const withdrawn = await host.outings.create()
-        const jr = await hiker.outings.joinRequest(withdrawn.id)
+        await hiker.outings.joinRequest(withdrawn.id)
         await hiker.outings.withdrawRequest(withdrawn.id)
 
         await loginAs(hiker)
@@ -74,6 +74,7 @@ test.describe("My outings", ()=>{
         await expect(myOutings.cardByTitle(accepted.title).outingLabel).toHaveText(OUTING_LABEL.went)
 
     });
+
     test("In progress outings move to in progress", async({createActor,db ,loginAs, myOutings})=>{
         const [host, hiker] = await Promise.all([createActor(), createActor()])
         const accepted = await host.outings.create(uniqueOuting({max_size:6, host_seats:4}))

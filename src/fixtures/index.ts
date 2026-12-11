@@ -1,4 +1,4 @@
-import {APIRequestContext, request,  test as base} from '@playwright/test'
+import {APIRequestContext,BrowserContext, Page, request, test as base} from '@playwright/test'
 import {OutingsApi} from "@api/outings";
 import {Hiker, RegisterInput} from "@api/types";
 import {AuthApi} from "@api/auth";
@@ -16,6 +16,10 @@ import {OutingFormPage} from "@pages/OutingFormPage";
 import {MyOutingsPage} from "@pages/MyOutingsPage";
 import {ProfilePage} from "@pages/ProfilePage";
 import {HikerCardPage} from "@pages/HikerCardPage";
+import {Notifications} from "@pages/components/Notifications";
+import {ConversationsApi} from "@api/conversations";
+import {InboxPage} from "@pages/InboxPage";
+import {ConversationPage} from "@pages/ConversationPage";
 
 export interface Actor{
     hiker: Hiker
@@ -25,12 +29,14 @@ export interface Actor{
     auth: AuthApi
     outings: OutingsApi
     comments: CommentsApi
+    conversations: ConversationsApi
 }
 
 type Fixtures = {
     createActor: (overrides?: Partial<RegisterInput>, options?:{verified?:boolean}) => Promise<Actor>
     header: Header
     loginAs: (actor:Actor) => Promise<void>
+    openAs: (actor:Actor) => Promise<Page>
     openResetPage: (options?: { expired?: boolean }) => Promise<{ actor: Actor; raw: string }>
     loginPage: LoginPage
     signupPage: SignupPage
@@ -42,6 +48,9 @@ type Fixtures = {
     myOutings: MyOutingsPage
     profile: ProfilePage
     hikerCard: HikerCardPage
+    notifications: Notifications
+    inbox: InboxPage
+    conversations: ConversationPage
 }
 
 type WorkerFixtures = {
@@ -66,13 +75,14 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
              const auth = new AuthApi(ctx)
              const outings = new OutingsApi(ctx)
              const comments = new CommentsApi(ctx)
+             const conversations = new ConversationsApi(ctx)
              let hiker = await auth.signup(input)
              if (verified) {
                  const token = await db.mintVerification(hiker.id)
                  await auth.verifyEmail(token)
                  hiker = await auth.login({ email: input.email, password: input.password })
              }
-             const actor: Actor = { hiker, ctx, password: input.password, dispose: () => ctx.dispose(), auth, outings, comments }
+             const actor: Actor = { hiker, ctx, password: input.password, dispose: () => ctx.dispose(), auth, outings, comments, conversations }
              created.push(actor)
              return actor
         } )
@@ -96,6 +106,17 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
             const state = await actor.ctx.storageState()
             await context.addCookies(state.cookies)
         })
+    },
+    openAs: async({browser}, use) => {
+        const contexts : BrowserContext[] = []
+        await use(async (actor:Actor)=>{
+            const context = await browser.newContext()
+            contexts.push(context)
+            const state = await actor.ctx.storageState()
+            await context.addCookies(state.cookies)
+            return context.newPage()
+        })
+        await Promise.all(contexts.map((c)=>c.close()))
     },
     loginPage: async ({page}, use) =>{
         const login = new LoginPage(page)
@@ -136,6 +157,18 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     hikerCard: async ({page}, use)=>{
         const card = new HikerCardPage(page)
         await use(card)
+    },
+    notifications: async({page}, use)=>{
+        const notif = new Notifications(page)
+        await use(notif)
+    },
+    inbox: async({page}, use)=>{
+        const inbox = new InboxPage(page)
+        await use(inbox)
+    },
+    conversations: async({page}, use)=>{
+        const conversations = new ConversationPage(page)
+        await use(conversations)
     }
 
 

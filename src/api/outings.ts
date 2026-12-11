@@ -46,7 +46,7 @@ export class OutingsApi {
         const resp = await this.request.patch(`/api/outings/${outingId}/requests/me`, {data:input})
         return await unwrap<JoinRequest>(resp)
     }
-    async withdrawRequest(outingId:String){
+    async withdrawRequest(outingId:string){
         const resp = await this.request.delete(`/api/outings/${outingId}/requests/me`)
         return await unwrap<ResponseMessage>(resp)
     }

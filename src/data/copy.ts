@@ -58,3 +58,34 @@ export const OUTING_LABEL = {
     asked: "You asked",
     went: "You went"
 }
+
+export const NOTIFICATIONS_EMPTY = "You're all caught up."
+
+export const DM_EMPTY = "No direct messages yet. Message someone from an outing's roster."
+export const OUTING_EMPTY = "Join or host an outing to get its group chat."
+
+export const INBOX_STATUS = {
+    waiting: "Waiting",
+    request: "Request",
+    closed: "Closed",
+} as const
+
+export const INBOX_PREVIEW = {
+    sent: "Request sent",
+    received: "Wants to message you",
+    closed: "Conversation closed",
+    none: "No messages yet",
+} as const
+
+export const DM_REQUEST_NOTICE = "Accept to reply. If you decline, the request closes and they are not notified."
+
+export const CONVERSATION = {
+    notMember: "You're not part of this conversation.",
+    youClosed: "You closed this conversation",
+    hintAccept: "Accept the request to reply",
+    hintClosed: "This conversation is closed",
+    subtitleDM: "Direct message",
+    subtitleRequest: "Message request",
+    chatClosed: "This chat is closed",
+} as const
+

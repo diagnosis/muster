@@ -32,7 +32,7 @@ export class Header {
         this.inbox = this.root.getByRole('link', { name: 'Inbox', exact: true });
         this.createOuting = this.root.getByRole('link', { name: 'Create outing' });
         this.notifications = this.root.getByRole('button', { name: 'Notifications' });
-        this.unreadBadge = this.notifications.locator('span');
+        this.unreadBadge = this.notifications.getByTestId("bell-count")
         this.profile = this.root.locator('a[href="/me/profile"]');
         this.logout = this.root.getByRole('button', { name: 'Log out' });
 
