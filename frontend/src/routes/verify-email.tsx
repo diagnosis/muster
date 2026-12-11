@@ -12,7 +12,7 @@ export const Route = createFileRoute('/verify-email')({
   component: VerifyEmailPage,
 })
 
-function VerifyEmailPage() {
+export function VerifyEmailPage() {
   const { token } = Route.useSearch()
 
   const verification = useQuery({
@@ -32,13 +32,15 @@ function VerifyEmailPage() {
   if (!token)
     return (
       <div className={styles.form}>
-        <p role={"alert"} className={styles.error}>This link is not valid.</p>
+        <p role={'alert'} className={styles.error}>
+          This link is not valid.
+        </p>
       </div>
     )
   if (verification.isSuccess) {
     return (
       <div className={styles.form}>
-        <p role={"status"}>Your email is verified.</p>
+        <p role={'status'}>Your email is verified.</p>
         <Link className={'btn btn-primary'} to={'/login'}>
           Log in
         </Link>
@@ -49,9 +51,13 @@ function VerifyEmailPage() {
     return (
       <div className={styles.form}>
         {verification.error instanceof ApiRequestError && verification.error.httpStatus === 409 ? (
-          <p role={"alert"} className={styles.error}>This link has expired or was already used.</p>
+          <p role={'alert'} className={styles.error}>
+            This link has expired or was already used.
+          </p>
         ) : (
-          <p role={"alert"} className={styles.error}>This link is not valid.</p>
+          <p role={'alert'} className={styles.error}>
+            This link is not valid.
+          </p>
         )}
       </div>
     )

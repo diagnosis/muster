@@ -4,7 +4,7 @@ import { OutingCard } from '@/components/OutingCard.tsx'
 import styles from '@/routes/index.module.css'
 import { useOutings } from '@/queries/outing.ts'
 import { useEffect } from 'react'
-import { useEvents } from '@/events/EventProvider.tsx'
+import { useEvents } from '@/events/useEvents.ts'
 import { useQueryClient } from '@tanstack/react-query'
 
 export const Route = createFileRoute('/')({
@@ -18,7 +18,7 @@ export function OutingsPage() {
   const { subscribe } = useEvents()
   useEffect(() => {
     return subscribe('outing.changed', () => {
-      qc.invalidateQueries({ queryKey: ['outings'] })
+      qc.invalidateQueries({ queryKey: ['outings'] }, { cancelRefetch: false })
     })
   }, [subscribe, qc])
 

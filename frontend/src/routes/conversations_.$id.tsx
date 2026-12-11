@@ -22,7 +22,7 @@ export const Route = createFileRoute('/conversations_/$id')({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(conversationQueryOptions(params.id)),
   errorComponent: ({ error }) => (
-    <p role={"alert"}>
+    <p role={'alert'}>
       {error instanceof ApiRequestError && error.httpStatus === 403
         ? "You're not part of this conversation."
         : "Couldn't load this conversation."}
@@ -31,7 +31,7 @@ export const Route = createFileRoute('/conversations_/$id')({
   component: ConversationPage,
 })
 
-function ConversationPage() {
+export function ConversationPage() {
   const { id } = Route.useParams()
   useConversationEvents(id)
   const { data: conv } = useSuspenseQuery(conversationQueryOptions(id))
@@ -95,7 +95,7 @@ function ConversationPage() {
               otherName
             )}
           </h1>
-          <p data-testid={"conversation-subtitle"} className={styles.sub}>
+          <p data-testid={'conversation-subtitle'} className={styles.sub}>
             {isOuting
               ? conv.outing_starts_at
                 ? outingWhen(conv.outing_starts_at)
@@ -106,15 +106,21 @@ function ConversationPage() {
           </p>
         </div>
         {accepted && (
-            <button className={styles.closeBtn} disabled={busy}
-                    onClick={() => { clearErrors(); declineDM.mutate() }}>
-              Close conversation
-            </button>
+          <button
+            className={styles.closeBtn}
+            disabled={busy}
+            onClick={() => {
+              clearErrors()
+              declineDM.mutate()
+            }}
+          >
+            Close conversation
+          </button>
         )}
       </header>
 
       {pending && iStarted && (
-        <section data-testid={"conversation-notice"} className={styles.notice}>
+        <section data-testid={'conversation-notice'} className={styles.notice}>
           <div>
             <h2 className={styles.noticeTitle}>Waiting for {otherName} to accept</h2>
             <p className={styles.noticeText}>
@@ -125,7 +131,7 @@ function ConversationPage() {
       )}
 
       {pending && !iStarted && (
-        <section data-testid={"conversation-notice"} className={styles.notice}>
+        <section data-testid={'conversation-notice'} className={styles.notice}>
           <div>
             <h2 className={styles.noticeTitle}>{otherName} wants to message you</h2>
             <p className={styles.noticeText}>
@@ -133,12 +139,23 @@ function ConversationPage() {
             </p>
           </div>
           <div className={styles.noticeActions}>
-            <button className="btn-primary" disabled={busy}
-                    onClick={() => { clearErrors(); acceptDM.mutate() }}>
+            <button
+              className="btn-primary"
+              disabled={busy}
+              onClick={() => {
+                clearErrors()
+                acceptDM.mutate()
+              }}
+            >
               Accept
             </button>
-            <button disabled={busy}
-                    onClick={() => { clearErrors(); declineDM.mutate() }}>
+            <button
+              disabled={busy}
+              onClick={() => {
+                clearErrors()
+                declineDM.mutate()
+              }}
+            >
               Decline
             </button>
           </div>
@@ -146,14 +163,23 @@ function ConversationPage() {
       )}
 
       {declined && iClosed && (
-        <section data-testid={"conversation-notice"} className={`${styles.notice} ${styles.noticeMuted}`}>
+        <section
+          data-testid={'conversation-notice'}
+          className={`${styles.notice} ${styles.noticeMuted}`}
+        >
           <div>
             <h2 className={styles.noticeTitle}>You closed this conversation</h2>
             <p className={styles.noticeText}>Nobody can send messages until you reopen it.</p>
           </div>
           <div className={styles.noticeActions}>
-            <button className="btn-primary" disabled={busy}
-                    onClick={() => { clearErrors(); reopenDM.mutate() }}>
+            <button
+              className="btn-primary"
+              disabled={busy}
+              onClick={() => {
+                clearErrors()
+                reopenDM.mutate()
+              }}
+            >
               Reopen
             </button>
             <Link className={styles.noticeLink} to="/inbox">
@@ -164,7 +190,10 @@ function ConversationPage() {
       )}
 
       {declined && !iClosed && (
-        <section data-testid={"conversation-notice"} className={`${styles.notice} ${styles.noticeMuted}`}>
+        <section
+          data-testid={'conversation-notice'}
+          className={`${styles.notice} ${styles.noticeMuted}`}
+        >
           <div>
             <h2 className={styles.noticeTitle}>{otherName} closed this conversation</h2>
             <p className={styles.noticeText}>You can still read it. Only they can reopen it.</p>
@@ -172,7 +201,10 @@ function ConversationPage() {
         </section>
       )}
       {isDiscussionClosed && (
-        <section data-testid={"conversation-notice"} className={`${styles.notice} ${styles.noticeMuted}`}>
+        <section
+          data-testid={'conversation-notice'}
+          className={`${styles.notice} ${styles.noticeMuted}`}
+        >
           <div>
             <h2 className={styles.noticeTitle}>This chat is closed</h2>
             <p className={styles.noticeText}>
@@ -182,7 +214,9 @@ function ConversationPage() {
         </section>
       )}
       {actionError && (
-          <p data-testid="conversation-error" role="alert" className="error">{actionError.message}</p>
+        <p data-testid="conversation-error" role="alert" className="error">
+          {actionError.message}
+        </p>
       )}
       <Chat
         cid={id}

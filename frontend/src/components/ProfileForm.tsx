@@ -48,11 +48,15 @@ export function ProfileForm({ me }: ProfileFormProps) {
 
   return (
     <div>
-      <form aria-labelledby={"profile-heading"} className={styles.form} onSubmit={handleProfileUpdate}>
-        <h1 id={"profile-heading"}>Profile</h1>
+      <form
+        aria-labelledby={'profile-heading'}
+        className={styles.form}
+        onSubmit={handleProfileUpdate}
+      >
+        <h1 id={'profile-heading'}>Profile</h1>
         <div className={styles.readOnlyRow}>
           <span className={styles.readOnlyLabel}>Email</span>
-          <span data-testid={"profile-email"}>{me.email}</span>
+          <span data-testid={'profile-email'}>{me.email}</span>
         </div>
         <label className={styles.label}>
           Name
@@ -79,7 +83,9 @@ export function ProfileForm({ me }: ProfileFormProps) {
             placeholder="What you like to hike, how you like to go, anything a host should know."
             onChange={(e) => setBio(e.target.value)}
           />
-          <span data-testid={"profile-bio-count"} className={styles.hint}>{bio.length}/500 · shown on your card.</span>
+          <span data-testid={'profile-bio-count'} className={styles.hint}>
+            {bio.length}/500 · shown on your card.
+          </span>
         </label>
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>Experience</legend>
@@ -122,11 +128,19 @@ export function ProfileForm({ me }: ProfileFormProps) {
             </label>
           </div>
         </fieldset>
-        {meMutation.error && <p role={"alert"} className={styles.error}>{meMutation.error.message}</p>}
+        {meMutation.error && (
+          <p role={'alert'} className={styles.error}>
+            {meMutation.error.message}
+          </p>
+        )}
         <button type={'submit'} className="btn-primary" disabled={isDisabled}>
           Save changes
         </button>
-        {!isDirty && <p data-testid={"profile-clean"} className={styles.hint}>Nothing to save yet.</p>}
+        {!isDirty && (
+          <p data-testid={'profile-clean'} className={styles.hint}>
+            Nothing to save yet.
+          </p>
+        )}
       </form>
       <section className={`${styles.form} top-margin`} aria-labelledby="password-heading">
         <h2 id="password-heading" className={styles.sectionTitle}>
@@ -137,7 +151,7 @@ export function ProfileForm({ me }: ProfileFormProps) {
           here.
         </p>
         {forgotPasswordMutation.isSuccess ? (
-          <p role={"status"} className={styles.readOnlyRow}>
+          <p role={'status'} className={styles.readOnlyRow}>
             Link sent to {me.email}. Check your inbox, and spam if it isn't there.
           </p>
         ) : (
@@ -151,7 +165,9 @@ export function ProfileForm({ me }: ProfileFormProps) {
           </button>
         )}
         {forgotPasswordMutation.isError && (
-          <p role={"alert"} className={styles.error}>{forgotPasswordMutation.error.message}</p>
+          <p role={'alert'} className={styles.error}>
+            {forgotPasswordMutation.error.message}
+          </p>
         )}
       </section>
     </div>

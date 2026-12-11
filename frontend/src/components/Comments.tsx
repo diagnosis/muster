@@ -30,17 +30,19 @@ export function Comments({ outingId, hostId, canComment }: CommentsProp) {
   const topLevel = comments.filter((c) => c.parent_id == null)
   const repliesOf = (id: string) => comments.filter((c) => c.parent_id === id)
   return (
-    <section aria-labelledby={"discussion-heading"} className={styles.section}>
-      <h2 id={"discussion-heading"} className={styles.subheading}>Discussion</h2>
+    <section aria-labelledby={'discussion-heading'} className={styles.section}>
+      <h2 id={'discussion-heading'} className={styles.subheading}>
+        Discussion
+      </h2>
       <div className={styles.thread}>
         {topLevel.length === 0 && (
-          <p data-testid={"comment-empty"} className={styles.meta}>
+          <p data-testid={'comment-empty'} className={styles.meta}>
             {canComment ? 'No comments yet - start the conversation.' : 'No comments were posted.'}
           </p>
         )}
         {topLevel.length > 0 &&
           topLevel.map((c) => (
-            <div data-testid={"comment-thread"} key={c.id}>
+            <div data-testid={'comment-thread'} key={c.id}>
               <CommentRow
                 c={c}
                 outingId={outingId}
@@ -54,7 +56,7 @@ export function Comments({ outingId, hostId, canComment }: CommentsProp) {
                   onDone={() => setReplyingTo(null)}
                 />
               )}
-              <div  data-testid={"comment-replies"} className={styles.replies}>
+              <div data-testid={'comment-replies'} className={styles.replies}>
                 {repliesOf(c.id).map((rc) => (
                   <CommentRow key={rc.id} c={rc} outingId={outingId} hostId={hostId} />
                 ))}
@@ -102,7 +104,10 @@ function CommentRow({
           </Link>{' '}
           · <time>{relativeTime(c.created_at)}</time>
         </div>
-        <p data-testid={"comment-body"} className={c.deleted ? `${styles.body} ${styles.stub}` : styles.body}>
+        <p
+          data-testid={'comment-body'}
+          className={c.deleted ? `${styles.body} ${styles.stub}` : styles.body}
+        >
           {c.deleted ? COMMENT_REMOVED : c.body}
         </p>
         {!c.deleted && (
@@ -121,7 +126,11 @@ function CommentRow({
                 Reply
               </button>
             )}
-            {isError && <span role="alert" className={styles.meta}>{likeErr?.message}</span>}
+            {isError && (
+              <span role="alert" className={styles.meta}>
+                {likeErr?.message}
+              </span>
+            )}
             {canDelete && (
               <button
                 className={styles.actionBtn}
@@ -156,7 +165,11 @@ function CommentRow({
                   Never mind
                 </button>
               </div>
-              {del.isError && <p role="alert" className={styles.error}>{del.error.message}</p>}
+              {del.isError && (
+                <p role="alert" className={styles.error}>
+                  {del.error.message}
+                </p>
+              )}
             </div>
           </Modal>
         )}
@@ -179,7 +192,7 @@ function CommentForm({
   return (
     <form
       className={styles.form}
-      aria-label={parentID?"Reply":"Add Comment"}
+      aria-label={parentID ? 'Reply' : 'Add Comment'}
       onSubmit={(e) => {
         e.preventDefault()
         add.mutate(
@@ -208,7 +221,11 @@ function CommentForm({
           disabled={add.isPending || !body.trim()}
         >{`${parentID ? 'Post reply' : 'Post'}`}</button>
       </div>
-      {add.isError && <p role={"alert"} className={styles.error}>{add.error.message}</p>}
+      {add.isError && (
+        <p role={'alert'} className={styles.error}>
+          {add.error.message}
+        </p>
+      )}
     </form>
   )
 }

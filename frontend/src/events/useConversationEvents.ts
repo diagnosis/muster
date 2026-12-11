@@ -1,4 +1,4 @@
-import { useEvents } from '@/events/EventProvider.tsx'
+import { useEvents } from '@/events/useEvents'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 

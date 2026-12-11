@@ -26,7 +26,7 @@ export async function createUnverifiedActor(
 
   const api = await request.newContext({ baseURL: BASE_URL })
 
-  let res = await api.post('/api/auth/signup', { data: user })
+  const res = await api.post('/api/auth/signup', { data: user })
   if (!res.ok()) {
     throw new Error(`signup failed: ${res.status()} ${await res.text()}`)
   }

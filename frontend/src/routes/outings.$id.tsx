@@ -10,7 +10,7 @@ import formStyles from '@/routes/form.module.css'
 import { Badges } from '@/components/Badges.tsx'
 import { Modal } from '@/components/Modal.tsx'
 import { Comments } from '@/components/Comments.tsx'
-import { useEvents } from '@/events/EventProvider.tsx'
+import { useEvents } from '@/events/useEvents'
 import { useStartDM } from '@/queries/conversation.ts'
 import { CalendarIcon, FlagIcon, MessageIcon, PinIcon, TrashIcon } from '@/components/Icons.tsx'
 import { outingRange } from '@/utils/date.ts'
@@ -255,7 +255,10 @@ export function OutingDetailPage() {
           </p>
         )}
         {!isFull && detail.seats_short > 0 && (
-          <p role="status">⚠️ {detail.seats_short} more seat{detail.seats_short>1?"s":""} needed — join as a driver?</p>
+          <p role="status">
+            ⚠️ {detail.seats_short} more seat{detail.seats_short > 1 ? 's' : ''} needed — join as a
+            driver?
+          </p>
         )}
         {!isFull && detail.seats_short === 0 && detail.spots_left === 0 && (
           <p role={'status'}>No seats left — a driver could open more spots. 🚗</p>

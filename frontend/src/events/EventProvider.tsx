@@ -1,11 +1,13 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef } from 'react'
 import { refreshSession } from '@/lib/api.ts'
 import { useQueryClient } from '@tanstack/react-query'
 import { invalidateFresh } from '@/queries.ts'
+import {Ctx} from "@/events/useEvents.ts";
+
 const API_BASE = import.meta.env.VITE_API_URL ?? ''
 type Handler = (data: string) => void
 
-export const EVENT_TYPES = [
+const EVENT_TYPES = [
   'message.created',
   'message.deleted',
   'notification.created',
@@ -16,9 +18,6 @@ export const EVENT_TYPES = [
   'outing.changed',
 ]
 
-const Ctx = createContext<{
-  subscribe: (type: string, h: Handler) => () => void
-} | null>(null)
 
 export function EventsProvider({ children, enabled }: { children: ReactNode; enabled: boolean }) {
   const qc = useQueryClient()
@@ -79,9 +78,4 @@ export function EventsProvider({ children, enabled }: { children: ReactNode; ena
     }
   }, [])
   return <Ctx.Provider value={{ subscribe }}>{children}</Ctx.Provider>
-}
-export function useEvents() {
-  const v = useContext(Ctx)
-  if (!v) throw new Error('useEvents outside EventsProvider')
-  return v
 }

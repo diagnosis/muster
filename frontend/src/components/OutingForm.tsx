@@ -83,7 +83,12 @@ export function OutingForm(props: OutingFormProps) {
 
   return (
     <>
-      <form noValidate={true} aria-labelledby={"create-outing-heading"} className={`${styles.form} ${layout.createForm}`} onSubmit={handleSubmit}>
+      <form
+        noValidate={true}
+        aria-labelledby={'create-outing-heading'}
+        className={`${styles.form} ${layout.createForm}`}
+        onSubmit={handleSubmit}
+      >
         <h1 id="create-outing-heading">{props.heading}</h1>
         <div className={layout.groups}>
           <div className={layout.group}>
@@ -277,9 +282,9 @@ export function OutingForm(props: OutingFormProps) {
           </div>
         </div>
         {(formError ?? props.error?.message) && (
-            <p role="alert" className={styles.error}>
-              {formError ?? props.error?.message}
-            </p>
+          <p role="alert" className={styles.error}>
+            {formError ?? props.error?.message}
+          </p>
         )}
         <button
           className={`btn-primary ${layout.submit}`}

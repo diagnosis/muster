@@ -6,7 +6,7 @@ import { relativeTime } from '@/utils/date.ts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient, ApiRequestError } from '@/lib/api.ts'
 import { useNavigate } from '@tanstack/react-router'
-import { useEvents } from '@/events/EventProvider.tsx'
+import { useEvents } from '@/events/useEvents.ts'
 import { BellIcon } from '@/components/Icons.tsx'
 export function NotificationBell() {
   const { subscribe } = useEvents()
@@ -65,13 +65,19 @@ export function NotificationBell() {
         onClick={() => setOpen((o) => !o)}
       >
         <BellIcon />
-        {count > 0 && <span data-testid={"bell-count"} className={styles.badge}>{count}</span>}
+        {count > 0 && (
+          <span data-testid={'bell-count'} className={styles.badge}>
+            {count}
+          </span>
+        )}
       </button>
 
       {open && (
-        <section aria-labelledby={"notification-header"} className={styles.notifDropdown}>
+        <section aria-labelledby={'notification-header'} className={styles.notifDropdown}>
           <div className={styles.notifHead}>
-            <h2 className={styles.notifTitle} id={"notification-header"}>Notifications</h2>
+            <h2 className={styles.notifTitle} id={'notification-header'}>
+              Notifications
+            </h2>
             {count > 0 && (
               <button
                 className={styles.markAll}
@@ -83,44 +89,45 @@ export function NotificationBell() {
             )}
           </div>
           {(markAllReadMutation.error ?? markRead.error) && (
-              <p role="alert" className="error">
-                {(markAllReadMutation.error ?? markRead.error)?.message}
-              </p>
+            <p role="alert" className="error">
+              {(markAllReadMutation.error ?? markRead.error)?.message}
+            </p>
           )}
-            {notifications.length === 0 ? (
-              <p data-testid={"notification-empty"} className={styles.notifEmpty}>You're all caught up.</p>
-            ) : (
-              <ul className={styles.notifList}>
-                {notifications.map((n) => (
-                    <li  key={n.id}>
-                      <button
-                        className={n.read_at ? styles.notifRow : `${styles.notifRow} ${styles.unread}`}
-                        onClick={() => {
-                          if (!n.read_at) markRead.mutate(n.id)
-                          const outingId = n.payload?.outing_id
-                          const convId = n.payload?.conversation_id
-                          if (convId)
-                            navigate({
-                              to: '/conversations/$id',
-                              params: { id: String(convId) },
-                            })
-                          else if (outingId)
-                            navigate({
-                              to: '/outings/$id',
-                              params: { id: String(outingId) },
-                            })
-                          setOpen(false) // close the dropdown after navigating
-                        }}
-                      >
-                        {!n.read_at && <span className="visually-hidden">Unread</span>}
-                        <span>{notificationText(n)}</span>
-                        <time className={styles.notifTime}>{relativeTime(n.created_at)}</time>
-                      </button>
-                    </li>
-                ))}
-              </ul>
-            )}
-
+          {notifications.length === 0 ? (
+            <p data-testid={'notification-empty'} className={styles.notifEmpty}>
+              You're all caught up.
+            </p>
+          ) : (
+            <ul className={styles.notifList}>
+              {notifications.map((n) => (
+                <li key={n.id}>
+                  <button
+                    className={n.read_at ? styles.notifRow : `${styles.notifRow} ${styles.unread}`}
+                    onClick={() => {
+                      if (!n.read_at) markRead.mutate(n.id)
+                      const outingId = n.payload?.outing_id
+                      const convId = n.payload?.conversation_id
+                      if (convId)
+                        navigate({
+                          to: '/conversations/$id',
+                          params: { id: String(convId) },
+                        })
+                      else if (outingId)
+                        navigate({
+                          to: '/outings/$id',
+                          params: { id: String(outingId) },
+                        })
+                      setOpen(false) // close the dropdown after navigating
+                    }}
+                  >
+                    {!n.read_at && <span className="visually-hidden">Unread</span>}
+                    <span>{notificationText(n)}</span>
+                    <time className={styles.notifTime}>{relativeTime(n.created_at)}</time>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
     </div>

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NotificationBell } from '@/components/NotificationBell.tsx'
 import { MenuIcon, MessageIcon } from '@/components/Icons.tsx'
 import { useConversations } from '@/queries/conversation.ts'
-import { useEvents } from '@/events/EventProvider.tsx'
+import { useEvents } from '@/events/useEvents'
 
 export function Header() {
   const [open, setOpen] = useState(false)

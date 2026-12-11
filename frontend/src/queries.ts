@@ -9,12 +9,17 @@ import { redirect } from '@tanstack/react-router'
 // TanStack reuses an in-flight first fetch instead of restarting it, and that
 // fetch may predate the change. If one is in flight, wait for it, then go again.
 export async function invalidateFresh(qc: QueryClient, filters?: InvalidateQueryFilters) {
-  const firstLoad = qc
+  const firstLoads = qc
     .getQueryCache()
     .findAll(filters)
-    .some((q) => q.state.fetchStatus === 'fetching' && q.state.data === undefined)
-  await qc.invalidateQueries(filters)
-  if (firstLoad) await qc.invalidateQueries(filters)
+    .filter((q) => q.state.fetchStatus === 'fetching' && q.state.data === undefined)
+  await qc.invalidateQueries(filters, { cancelRefetch: false })
+  if (firstLoads.length > 0) {
+    await qc.invalidateQueries(
+      { predicate: (q) => firstLoads.includes(q) },
+      { cancelRefetch: false },
+    )
+  }
 }
 
 export const getMe = async () => {

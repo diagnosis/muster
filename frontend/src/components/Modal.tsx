@@ -1,5 +1,5 @@
 import styles from '@/components/Modal.module.css'
-import {useId} from "react";
+import { useId } from 'react'
 
 interface ModalProps {
   title: string

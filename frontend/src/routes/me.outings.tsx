@@ -6,7 +6,7 @@ import type { MyRequestType, Phase } from '@/types.ts'
 import { useEffect, useState } from 'react'
 import { useMyOutings } from '@/queries/outing.ts'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEvents } from '@/events/EventProvider.tsx'
+import { useEvents } from '@/events/useEvents'
 
 export const Route = createFileRoute('/me/outings')({
   beforeLoad: async ({ context }) => requireAuth(context.queryClient),
@@ -54,7 +54,7 @@ export function MeOutingsPage() {
 
   for (const item of all) counts[item.outing.phase]++
   return (
-    <div  className={styles.page}>
+    <div className={styles.page}>
       <h1 className={styles.heading}>My outings</h1>
 
       <div className={styles.tabs} role="tablist" aria-label="Outings by time">
@@ -68,7 +68,8 @@ export function MeOutingsPage() {
             onClick={() => setTab(t.phase)}
           >
             {t.label}
-            <span data-testid={"tab-count"}
+            <span
+              data-testid={'tab-count'}
               className={`${styles.count} ${t.phase === 'in_progress' && counts[t.phase] > 0 ? styles.countLive : ''}`}
             >
               {counts[t.phase]}
@@ -78,7 +79,7 @@ export function MeOutingsPage() {
       </div>
 
       {visible.length === 0 ? (
-        <div data-testid={"outings-empty"} className={styles.empty}>
+        <div data-testid={'outings-empty'} className={styles.empty}>
           <p>{EMPTY[tab]}</p>
           {tab === 'upcoming' && (
             <Link className="btn-primary btn" to="/outings/new">

@@ -21,7 +21,11 @@ export function OutingCard({ outing, label }: OutingCardProps) {
     >
       {(label || live) && (
         <div className={styles.topRow}>
-          {label && <span data-testid={"outing-label"} className={styles.label}>{label}</span>}
+          {label && (
+            <span data-testid={'outing-label'} className={styles.label}>
+              {label}
+            </span>
+          )}
           {live && (
             <span data-testid="outing-live" className={styles.live}>
               Happening now

@@ -16,7 +16,7 @@ export const Route = createFileRoute('/inbox')({
   component: InboxPage,
 })
 
-function InboxPage() {
+export function InboxPage() {
   const { data: me } = useSuspenseQuery(meQueryOptions())
   const { data: conversations } = useSuspenseQuery(conversationsQueryOptions())
   const canAccept = (c: ConversationSummary) =>
@@ -30,9 +30,12 @@ function InboxPage() {
     <div className={styles.page}>
       <h1 className={styles.heading}>Inbox</h1>
       {requests.length > 0 && (
-        <section aria-labelledby={"requests-header"} className={styles.section}>
+        <section aria-labelledby={'requests-header'} className={styles.section}>
           <h2 className={styles.sectionTitle}>
-            <span id={"requests-header"} >Requests</span> <span data-testid={"inbox-requests-count"} className={styles.count}>{requests.length}</span>
+            <span id={'requests-header'}>Requests</span>{' '}
+            <span data-testid={'inbox-requests-count'} className={styles.count}>
+              {requests.length}
+            </span>
           </h2>
           <div className={styles.list}>
             {requests.map((r) => (
@@ -41,10 +44,12 @@ function InboxPage() {
           </div>
         </section>
       )}
-      <section aria-labelledby={"dm-header"} className={styles.section}>
-        <h2 id={"dm-header"} className={styles.sectionTitle}>Direct messages</h2>
+      <section aria-labelledby={'dm-header'} className={styles.section}>
+        <h2 id={'dm-header'} className={styles.sectionTitle}>
+          Direct messages
+        </h2>
         {dm.length === 0 ? (
-          <p data-testid={"inbox-dm-empty"} className={styles.empty}>
+          <p data-testid={'inbox-dm-empty'} className={styles.empty}>
             No direct messages yet. Message someone from an outing's roster.
           </p>
         ) : (
@@ -55,10 +60,14 @@ function InboxPage() {
           </div>
         )}
       </section>
-      <section aria-labelledby={"outing-chats-header"} className={styles.section}>
-        <h2 id={"outing-chats-header"} className={styles.sectionTitle}>Outing chats</h2>
+      <section aria-labelledby={'outing-chats-header'} className={styles.section}>
+        <h2 id={'outing-chats-header'} className={styles.sectionTitle}>
+          Outing chats
+        </h2>
         {outing.length === 0 ? (
-          <p data-testid={"inbox-outing-empty"} className={styles.empty}>Join or host an outing to get its group chat.</p>
+          <p data-testid={'inbox-outing-empty'} className={styles.empty}>
+            Join or host an outing to get its group chat.
+          </p>
         ) : (
           <div className={styles.list}>
             {outing.map((r) => (
@@ -90,7 +99,7 @@ function statusOf(cv: ConversationSummary, meId: string) {
   return null
 }
 
-function InboxRow({ cv, meId }: { cv: ConversationSummary; meId: string }) {
+export function InboxRow({ cv, meId }: { cv: ConversationSummary; meId: string }) {
   const when = cv.last_message_at ?? cv.created_at
   const status = statusOf(cv, meId)
   const preview = cv.last_preview || status?.preview || 'No messages yet'
@@ -106,7 +115,11 @@ function InboxRow({ cv, meId }: { cv: ConversationSummary; meId: string }) {
       <span className={styles.body}>
         <span className={styles.top}>
           <span className={styles.title}>{cv.title}</span>
-          {cv.unread_count > 0 && <span data-testid={"inbox-unread"} className={styles.unread}>{cv.unread_count}</span>}
+          {cv.unread_count > 0 && (
+            <span data-testid={'inbox-unread'} className={styles.unread}>
+              {cv.unread_count}
+            </span>
+          )}
           {when && (
             <time className={styles.time} dateTime={when}>
               {relativeTime(when)}
@@ -114,10 +127,17 @@ function InboxRow({ cv, meId }: { cv: ConversationSummary; meId: string }) {
           )}
         </span>
         <span className={styles.bottom}>
-          <span data-testid={"inbox-preview"} className={`${styles.preview} ${cv.last_preview ? '' : styles.previewEmpty}`}>
+          <span
+            data-testid={'inbox-preview'}
+            className={`${styles.preview} ${cv.last_preview ? '' : styles.previewEmpty}`}
+          >
             {preview}
           </span>
-          {status && <span data-testid={"inbox-status"} className={`${styles.badge} ${status.tone}`}>{status.text}</span>}
+          {status && (
+            <span data-testid={'inbox-status'} className={`${styles.badge} ${status.tone}`}>
+              {status.text}
+            </span>
+          )}
         </span>
       </span>
     </Link>
