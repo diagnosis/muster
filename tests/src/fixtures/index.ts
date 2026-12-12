@@ -34,11 +34,14 @@ export interface Actor{
     notifications: NotificationsApi
 }
 
+type Cookies = Awaited<ReturnType<APIRequestContext['storageState']>>['cookies']
+
 type Fixtures = {
     createActor: (overrides?: Partial<RegisterInput>, options?:{verified?:boolean}) => Promise<Actor>
     header: Header
     loginAs: (actor:Actor) => Promise<void>
     openAs: (actor:Actor) => Promise<Page>
+    newApiContext: (options?: { cookies?: Cookies }) => Promise<APIRequestContext>
     openResetPage: (options?: { expired?: boolean }) => Promise<{ actor: Actor; raw: string }>
     loginPage: LoginPage
     signupPage: SignupPage
@@ -90,6 +93,17 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
              return actor
         } )
         await Promise.all(created.map(actor => actor.dispose()))
+    },
+    // A bare request context, optionally seeded with cookies, for tests about sessions:
+    // an anonymous caller, or one holding only some of an actor's cookies. Disposed after the test.
+    newApiContext: async ({}, use) => {
+        const contexts: APIRequestContext[] = []
+        await use(async ({ cookies = [] } = {}) => {
+            const ctx = await request.newContext({ storageState: { cookies, origins: [] } })
+            contexts.push(ctx)
+            return ctx
+        })
+        await Promise.all(contexts.map((ctx) => ctx.dispose()))
     },
     openResetPage: async({createActor, resetPasswordPage, db}, use) => {
         await use(async (options = {}) => {

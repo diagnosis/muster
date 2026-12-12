@@ -1,5 +1,5 @@
 import {APIRequestContext} from "@playwright/test";
-import {unwrap} from "@api/http";
+import {assertOk, unwrap} from "@api/http";
 import {Hiker, LoginInput, RegisterInput, ResponseMessage} from "@api/types";
 
 
@@ -17,6 +17,16 @@ export class AuthApi{
     async login(data:LoginInput){
         const resp = await this.request.post('/api/auth/login', {data})
         return unwrap<Hiker>(resp)
+    }
+    // Rotates the refresh cookie and sets a new access cookie. Refused with 401 once the session is gone.
+    async refresh(): Promise<Hiker> {
+        const resp = await this.request.post('/api/auth/refresh')
+        return unwrap<Hiker>(resp)
+    }
+    // Ends this session only. The response carries no data.
+    async logout(): Promise<void> {
+        const resp = await this.request.post('/api/auth/logout')
+        await assertOk(resp)
     }
     async me(){
         const resp = await this.request.get('/api/auth/me')

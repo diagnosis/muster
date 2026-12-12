@@ -108,6 +108,9 @@ export interface CreateOutingInput{
     ends_at?: string | null
 }
 
+// PATCH /api/outings/{id}: every field is optional, and a missing field is left as it is.
+export type UpdateOutingInput = Partial<CreateOutingInput> & { clear_ends_at?: boolean }
+
 export type RequestStatus = 'requested' | 'accepted' | 'declined' | 'withdrawn' | 'removed'
 export type JoinRequestInput = {
     role: HikerRole;

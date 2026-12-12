@@ -12,6 +12,7 @@ import {
     Page,
     ResponseMessage,
     RestoreResponse,
+    UpdateOutingInput,
 } from "@api/types";
 import {unwrap} from "@api/http";
 import {defaultJoinRequest, uniqueOuting} from "@data/outings";
@@ -30,6 +31,10 @@ export class OutingsApi {
     }
     async create(input: CreateOutingInput = uniqueOuting()) {
         const resp = await this.request.post('/api/outings', { data: input })
+        return await unwrap<Outing>(resp)
+    }
+    async update(outingId: string, input: UpdateOutingInput): Promise<Outing> {
+        const resp = await this.request.patch(`/api/outings/${outingId}`, { data: input })
         return await unwrap<Outing>(resp)
     }
     async detail(outingId: string): Promise<OutingDetail> {
