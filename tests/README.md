@@ -122,4 +122,4 @@ Trusting a test
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request to `main`. After the Go checks it starts a PostgreSQL container, migrates it, boots the backend, then lints, type-checks and runs this suite against a production build of the frontend. Tests retry twice in CI and never locally. When the job fails, the HTML report and traces are uploaded as the `playwright-report` artifact.
+`.github/workflows/ci.yml` runs on every pull request to `main`. After the Go checks it starts a PostgreSQL container, migrates it, boots the backend, then lints, type-checks and runs this suite against a production build of the frontend. Tests retry twice in CI and never locally.The HTML report and traces are uploaded as the `playwright-report` artifact on every run.
