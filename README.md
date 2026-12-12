@@ -44,7 +44,13 @@ backend/
   e2e                    Playwright API suite
 frontend/
   src                    routes, queries, components
-  e2e                    Playwright browser suite
+tests/
+  src/api                typed API clients, one per resource
+  src/data               builders, the database helper, fixed UI copy
+  src/fixtures           actors, sessions and page-object fixtures
+  src/pages              page objects and components
+  specs/api              API specs
+  specs/ui               browser specs and the smoke journeys
 ```
 
 Domain packages import only the toolkit, never each other (IDs, not imports). Each service defines the `Storage` interface it consumes and `postgres` implements it. Business rules live in services and are unit-tested against in-memory fakes. The real SQL is exercised by the API suite.
@@ -100,7 +106,19 @@ make e2e          # Playwright API suite; the server must be running
 cd frontend
 npm install
 npm run dev       # Vite dev server on :5173
-npm run e2e       # Playwright browser suite; API and dev server must be running
+```
+
+```bash
+# tests/.env
+DATABASE_URL=postgres://...   # the same database the API uses
+```
+
+```bash
+cd tests
+npm install
+npx playwright install chromium webkit
+npm test            # every project; the API must be running, the dev server is started if it is not
+npm run test:smoke  # the four end-to-end journeys only
 ```
 
 Optional backend env: `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST` (defaults 10 and 20), JWT expiries, `DB_*` pool tuning, `APP_DISPATCHER_INTERVAL`, `CORS_ORIGINS`, and `RESEND_API_KEY` (required only in production). See `backend/internal/config`. The frontend reads `VITE_API_URL`.
@@ -111,10 +129,7 @@ Three suites, each proving what the others can't:
 
 - **Unit** (`go test ./... -race`): 236 tests over the service layer against in-memory fakes: the request state machine, the capacity table, visibility, validation, pagination, sessions. Rules are written test-first.
 - **API** (`backend/e2e`): 116 Playwright tests speaking real HTTP to a real database. This is where the SQL and the JSON are proven. Each test creates its own actors with unique emails, so there is no shared state and no cleanup.
-- **Browser** (`tests/`): N Playwright tests built on page objects and
-  fixtures, each run on desktop Chromium, iOS WebKit and Android Chrome,
-  plus four end-to-end smoke journeys with two users in separate browsers.
-  CI runs them against a production build.
+- **Browser** (`tests/`): 160 Playwright tests built on page objects and fixtures, each run on desktop Chromium, iOS WebKit and Android Chrome. Four of them are end-to-end smoke journeys with two users in separate browsers. CI runs them against a production build. Conventions and layout are in [`tests/README.md`](tests/README.md).
 
 **CI:** every pull request to `main` runs lint and unit tests, then starts a throwaway PostgreSQL container, migrates it, boots the server and runs both Playwright suites. Nothing in CI touches production. Green gates the merge.
 
@@ -123,5 +138,6 @@ Three suites, each proving what the others can't:
 ## Docs
 
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): what shipped, what is left, and the ledger of known gaps
+- [`tests/README.md`](tests/README.md): how the browser suite is organised, how to run it, and the conventions it follows
 - [`docs/ops/production-database.md`](docs/ops/production-database.md): where production's database lives, backups, restore
 - [`backend/docs/`](backend/docs): one design note per feature, with numbered decisions, and the engineering notes

@@ -1,6 +1,6 @@
 # Muster — Roadmap
 
-*As of 2026-11-17 · repo: github.com/diagnosis/muster · written from the code on `main` (PR #61 merged) and the `fix/expired-session-on-public-routes` branch, confirmed by Safa. Replaces the 2026-08-07 roadmap.*
+*As of 2026-11-17; test-suite sections, the shipped table and the ledger updated 2026-12-11 · repo: github.com/diagnosis/muster · written from the code on `main` (PR #61 merged) and the `fix/expired-session-on-public-routes` branch, confirmed by Safa. Replaces the 2026-08-07 roadmap.*
 
 *Doc hierarchy: roadmap = why and when · spec = what · engineering notes = how.*
 
@@ -12,7 +12,7 @@ Muster is live at muster.safadev.app. Backend and frontend are on `main`, gated 
 
 Production's database is PostgreSQL 16 on the same droplet as the API, listening on localhost only (moved off Neon on 2026-11-17). `deploy.yml` reaches it through an SSH tunnel to run migrations. Backups are a nightly `pg_dump` kept 14 days on the droplet. Operations notes: `docs/ops/production-database.md`.
 
-Test suites: Go unit tests against a fake store, a Playwright API suite (14 spec files) that proves the real SQL and JSON, and a Playwright browser suite (24 spec files). CI runs both against a throwaway Postgres service container; nothing in CI touches the production database.
+Test suites: Go unit tests against a fake store, a Playwright API suite (14 spec files) that proves the real SQL and JSON, and a Playwright browser suite in `tests/` (160 tests in 20 spec files, each run on desktop Chromium, iOS WebKit and Android Chrome, four of them two-browser smoke journeys). CI runs both against a throwaway Postgres service container, the browser suite against a production build of the frontend; nothing in CI touches the production database. How the browser suite is built: `tests/README.md`.
 
 ### Shipped
 
@@ -43,6 +43,7 @@ Test suites: Go unit tests against a fake store, a Playwright API suite (14 spec
 | Audit: lists and limits (PR #60) | Three indexes for per-hiker queries that were full table scans: `join_requests (hiker_id)`, `outings (host_id, starts_at)`, `notification_events (hiker_id, created_at)`; each went from about 3 ms to about 0.15 ms on the dev database. Upper limits on outing input: group size 50, title 255 characters, notes 10,000 characters, counted in characters not bytes |
 | Database on the droplet (PR #61) | Neon's free allowance ran out and locked the project: the notification dispatcher queries every 30 seconds, so the database never suspended. Production now runs PostgreSQL 16 on the API's droplet, localhost only. `deploy.yml` writes the deploy key, opens an SSH tunnel and migrates through it. Nightly `pg_dump`, 14 days kept. No data was carried over; there were no users |
 | Expired session on a public route (PR #62) | The outing page showed the logged-out view to a logged-in member after the access token expired with the tab open. The detail route allows anonymous viewers, so a request without an access token got a 200 with the public view, and the client refreshes only on 401. Now a request with no valid access token but a `refresh_token` cookie gets a 401, and the client's refresh-and-retry does the rest. A refresh the server refuses also clears both cookies, so a dead cookie can't keep a visitor off public pages. Design in `backend/docs/login/expired-session.md` |
+| Browser suite rebuilt (PR #68, #69 and the suite move) | The browser suite was rewritten from 70 tests without page objects into `tests/`: typed API clients, one request context per actor, fixtures, page objects, API-first setup, and locators chosen by role, then label, then test id. The frontend gained named regions, `role="alert"` on errors, `role="status"` on notices and fixed test ids to support it. 160 tests on three browser projects, plus `openAs` for a second signed-in browser and four smoke journeys tagged `@smoke`. Bugs the suite found, fixed in the same PRs: a late web font (`display=swap`) reflowed the page and moved roster rows under a tap on a 360px screen, so fonts are now self-hosted; a "Load more" click was lost when a background refetch (stream open, or any `outing.changed` poke) cancelled the in-flight next-page request, so those invalidations now pass `cancelRefetch: false` and the second pass of `invalidateFresh` touches only queries on first load; a failed accept left its error in the next request's modal; a failed withdraw, a failed accept, decline, reopen or close of a conversation and a failed message delete showed nothing; notification rows were mouse-only and unread was colour only. `frontend/e2e` is retired |
 
 ---
 
@@ -54,11 +55,13 @@ In this order. Items can be added.
 2. **One refresh at a time across tabs.** Three or more tabs refreshing at the same instant (a laptop waking) present the same token; the third is refused, and since #62 a refusal clears the cookies. Wrap the client's refresh in a Web Locks lock so tabs take turns.
 3. **Comments over SSE.** The comments list is the last part of the outing page still polling (`refetchInterval: 30_000`). A `comment.changed` poke with the outing id, the page invalidates `['comments', id]`, and the interval goes.
 4. **Polish batch.** A fixed pick from the ledger, chosen once: things a first-time hiker or host would notice on the real hike.
-5. **One real hike organized through Muster.** v1 is done when boots hit dirt.
+5. **Port the API suite into `tests/`.** `backend/e2e` (116 tests) moves onto the new clients and fixtures in batches: membership, capacity and comments first. Four cases to add on the way: two accepts racing for the last spot, a driver with more guests than seats, a reply to a removed comment, comment length limits. `backend/e2e` is deleted file by file as each replacement goes green.
+6. **One real hike organized through Muster.** v1 is done when boots hit dirt.
 
 ### Known bugs
 
-- **`verify-email` shows "expired or already used" on a fresh link in dev.** React StrictMode runs the page's effect twice, the first call consumes the token, the second gets a 409 and overwrites the success message. CI builds (no StrictMode) pass, so the suite is run with `CI=1`. Fix: make the verify call fire once (a ref guard or a mutation keyed on the token).
+- **Signup returned 500 once under load.** During a full parallel run on 2026-12-09 one `POST /api/auth/signup` failed with pgx `timeout: read tcp … i/o timeout` (correlation id `fc733581`). The backend sets no context timeout. Seen once in several thousand signups; look again only if it repeats.
+- **The two-tab logout browser spec is timing-sensitive.** It failed once and passed on retry in the first CI run against a production build. `auth.spec.ts` still reloads with a bare `page.reload()`.
 
 ### Polish ledger (not blocking v1; do in batches)
 
@@ -69,7 +72,7 @@ In this order. Items can be added.
 - `Cancel` and `Update` return 400 for a started outing where other actions return 409.
 - The guest limit is written into an error message as "0-3" and also lives in `maxGuests`.
 - API specs that accept two or more riders should state their own capacity.
-- Remaining cache invalidations moved to `invalidateFresh`.
+- Remaining cache invalidations moved to `invalidateFresh`. Any invalidation fired by an event, not by the user's own action, must pass `cancelRefetch: false`, or it cancels a request the user just started (the browse "Load more" bug). The stream-open pass and the browse subscription do; the others have not been reviewed.
 - Requests cancelled by the client logged quietly, not as a 500 warning.
 - Notes cannot be cleared on update.
 - The conversation header shows only the start time.
@@ -138,7 +141,7 @@ In this order. Items can be added.
 - Login handlers hardcode `PlatformWeb`; the mobile client will need platform in the body or a header, for password and code login alike.
 - `"invalid platform"` is written four times in `hiker/service.go`; one `validatePlatform` helper.
 - The login page carries the 30 s resend window and "10 minutes" as literals mirrored from the server; a `retry_after` and `expires_in` on the request response would give them one home.
-- `mintLoginCode` and the sha256 mirror of `authtoken.hashCode` exist twice, in `backend/e2e/db.ts` and `frontend/e2e/fixtures/db.ts`; the browser suite should import the API suite's helper.
+- `mintLoginCode` and the sha256 mirror of `authtoken.hashCode` exist twice, in `backend/e2e/db.ts` and `tests/src/data/db.ts`; one copy goes when the API suite is ported.
 - Password field: a show/hide eye toggle on the login and signup forms.
 - A `GET /api/dev/login-code/{hiker}` route in dev/test would let specs read a real minted code instead of planting one; the hash mirror then goes away.
 - Two `authtoken` fakes (`authtoken/fake_store_test.go` keyed by id, `hiker/fake_token_store_test.go` keyed by hash); a shared `authtokentest` package was tried and dropped.
@@ -149,10 +152,19 @@ In this order. Items can be added.
 - `Test_ListUpcoming_Pages` comments still say outings 6 and 7 are the tied pair; the code ties 9 and 10.
 - `outing.Cursor` has no JSON tags, so the token carries `StartsAt` and `ID` as keys. Short tags would shrink it; changing them invalidates cursors in open tabs for one request.
 - `decodeCursor` accepts the base64 of JSON `null` and treats it as the first page. Harmless; a strict check would 400.
-- The front of the browse list is shared by every spec that parks an outing there (`moveToFront`, `setOutingTimes` at now + 5 min). `showOnBrowse` copes by clicking Load more. If the API suite ever needs the same, give it a helper that follows `next_cursor` until an id turns up.
+- The front of the browse list is shared by every spec that parks an outing there (`moveToFront`, `setOutingTimes` at now + 5 min). `showCard` in the browse page object copes by clicking Load more; `moveToFront` alone stops working after 20 outings are parked within five minutes. If the API suite ever needs the same, give it a helper that follows `next_cursor` until an id turns up.
 - `moveToFront` exists in the browser suite only; the API suite's capacity and pagination specs write the same two lines inline.
-- With an infinite query, each `outing.changed` poke refetches every loaded page of browse. Fine at tens of connections; if it shows up, refetch only the first page or patch the changed card.
+- With an infinite query, each `outing.changed` poke refetches every loaded page of browse. Fine at tens of connections; if it shows up, refetch only the first page or patch the changed card. These refetches no longer cancel a running Load more.
 - `CREATE INDEX` in a migration takes a lock that blocks writes for the build. Instant on today's table; use `CREATE INDEX CONCURRENTLY` (outside a transaction) once a table is large.
+- Preload the body font against the production build; self-hosting made the swap fast but did not remove it.
+- The chat's disabled reason ("Accept the request to reply", "This conversation is closed") lives only in the textarea placeholder; render it as text linked with `aria-describedby`.
+- Outing chat header: list the members, each linking to their hiker card. Author names in the feed stay plain text, since they sit beside tappable bubbles.
+- Outing actions answer 200 with a message body and DM actions answer 204 with none; pick one convention.
+- A failed "Cancel outing" shows nothing, and Accept and Decline in the host's modal are not disabled while a request is in flight.
+- An already-verified hiker opening an old verification link gets 404 and "This link is not valid."
+- Browser suite: a notifications API client; a shared setup fixture for the host, member and outing steps most specs repeat; `SingupPage.ts` and `MemeberRow.ts` are misspelled file names; four bare `page.reload()` calls in the auth specs.
+- Browser suite in CI: upload the report on flaky runs too, so the retry's trace is kept; a `smoke` choice on the manual trigger; shard across jobs if the run time grows (3.8 minutes on two workers today).
+- A small BDD demonstration: one smoke journey as a Gherkin feature with `playwright-bdd`.
 
 ---
 
