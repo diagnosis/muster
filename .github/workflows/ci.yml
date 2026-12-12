@@ -78,10 +78,15 @@ jobs:
           BASE_URL: "http://localhost:8088"
         run: make e2e
 
-      - name: Install e2e frontend deps
+      - name: Install frontend deps
         if: inputs.suite != 'backend'
         run: npm ci
         working-directory: frontend
+
+      - name: Install test deps
+        if: inputs.suite != 'backend'
+        run: npm ci
+        working-directory: tests
 
       - name: Cache Playwright browsers
         if: inputs.suite != 'backend'
@@ -89,29 +94,34 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('tests/package-lock.json') }}
 
       - name: Install Playwright browsers
         if: inputs.suite != 'backend' && steps.pw-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium webkit
-        working-directory: frontend
+        working-directory: tests
 
       - name: Install Playwright OS deps
         if: inputs.suite != 'backend' && steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium webkit
-        working-directory: frontend
+        working-directory: tests
 
-      - name: Run UI suite
+      - name: Lint and typecheck tests
         if: inputs.suite != 'backend'
-        run: npm run e2e
-        working-directory: frontend
+        run: npm run lint && npm run typecheck
+        working-directory: tests
+
+      - name: Run Playwright suite
+        if: inputs.suite != 'backend'
+        run: npx playwright test
+        working-directory: tests
 
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: 'playwright-report'
+          name: playwright-report
           path: |
-            frontend/playwright-report/
-            frontend/test-results/
+            tests/playwright-report/
+            tests/test-results/
           retention-days: 7
