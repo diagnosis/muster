@@ -44,6 +44,7 @@ Test suites: Go unit tests against a fake store, a Playwright API suite (14 spec
 | Database on the droplet (PR #61) | Neon's free allowance ran out and locked the project: the notification dispatcher queries every 30 seconds, so the database never suspended. Production now runs PostgreSQL 16 on the API's droplet, localhost only. `deploy.yml` writes the deploy key, opens an SSH tunnel and migrates through it. Nightly `pg_dump`, 14 days kept. No data was carried over; there were no users |
 | Expired session on a public route (PR #62) | The outing page showed the logged-out view to a logged-in member after the access token expired with the tab open. The detail route allows anonymous viewers, so a request without an access token got a 200 with the public view, and the client refreshes only on 401. Now a request with no valid access token but a `refresh_token` cookie gets a 401, and the client's refresh-and-retry does the rest. A refresh the server refuses also clears both cookies, so a dead cookie can't keep a visitor off public pages. Design in `backend/docs/login/expired-session.md` |
 | Browser suite rebuilt (PR #68, #69 and the suite move) | The browser suite was rewritten from 70 tests without page objects into `tests/`: typed API clients, one request context per actor, fixtures, page objects, API-first setup, and locators chosen by role, then label, then test id. The frontend gained named regions, `role="alert"` on errors, `role="status"` on notices and fixed test ids to support it. 160 tests on three browser projects, plus `openAs` for a second signed-in browser and four smoke journeys tagged `@smoke`. Bugs the suite found, fixed in the same PRs: a late web font (`display=swap`) reflowed the page and moved roster rows under a tap on a 360px screen, so fonts are now self-hosted; a "Load more" click was lost when a background refetch (stream open, or any `outing.changed` poke) cancelled the in-flight next-page request, so those invalidations now pass `cancelRefetch: false` and the second pass of `invalidateFresh` touches only queries on first load; a failed accept left its error in the next request's modal; a failed withdraw, a failed accept, decline, reopen or close of a conversation and a failed message delete showed nothing; notification rows were mouse-only and unread was colour only. `frontend/e2e` is retired |
+| API suite ported into `tests/` | `backend/e2e` (116 tests in one folder with its own helpers and types) was rewritten onto the browser suite's typed clients and fixtures as `tests/specs/api`, and deleted. Long tests that proved several things were split, validation cases became table-generated tests, and notification checks now compare the whole sequence of kinds. One Playwright project list, one `npm test`, one CI step; `make e2e` is gone |
 
 ---
 
@@ -55,7 +56,7 @@ In this order. Items can be added.
 2. **One refresh at a time across tabs.** Three or more tabs refreshing at the same instant (a laptop waking) present the same token; the third is refused, and since #62 a refusal clears the cookies. Wrap the client's refresh in a Web Locks lock so tabs take turns.
 3. **Comments over SSE.** The comments list is the last part of the outing page still polling (`refetchInterval: 30_000`). A `comment.changed` poke with the outing id, the page invalidates `['comments', id]`, and the interval goes.
 4. **Polish batch.** A fixed pick from the ledger, chosen once: things a first-time hiker or host would notice on the real hike.
-5. **Port the API suite into `tests/`.** `backend/e2e` (116 tests) moves onto the new clients and fixtures in batches: membership, capacity and comments first. Four cases to add on the way: two accepts racing for the last spot, a driver with more guests than seats, a reply to a removed comment, comment length limits. `backend/e2e` is deleted file by file as each replacement goes green.
+5. **API cases still to write.** The port of `backend/e2e` is done (see Shipped). Left to add by hand: two accepts racing for the last spot, a driver with more guests than seats, a reply to a removed comment, comment length limits, and three session cases that send a tampered cookie (a garbage access token, a garbage refresh token, two refreshes at once with the same token).
 6. **One real hike organized through Muster.** v1 is done when boots hit dirt.
 
 ### Known bugs
@@ -87,7 +88,6 @@ In this order. Items can be added.
 - ESLint errors that are also on main (3 errors, 5 warnings; CI doesn’t run the linter).
 - Refetch the conversation after a refused send, so an open chat page catches up without a reload.
 - Chat page: hide the input on a cancelled outing (the conversation view needs the outing’s status).
-- backend/e2e/types.ts: ConversationResponse has dma_a where the server sends dm_a
 - An API spec for the 7-day comment window, using setOutingTimes (it is proven in Go only)
 - Undo removal in one click: restore, then try to accept, so the host is not sent back to the Waiting tab.
 - Notification-kind migrations: the Down of the DM-kinds migration fails if rows of a removed kind exist; the restored-kind migration deletes them first. Backfill the older one the same way.
@@ -141,14 +141,12 @@ In this order. Items can be added.
 - Login handlers hardcode `PlatformWeb`; the mobile client will need platform in the body or a header, for password and code login alike.
 - `"invalid platform"` is written four times in `hiker/service.go`; one `validatePlatform` helper.
 - The login page carries the 30 s resend window and "10 minutes" as literals mirrored from the server; a `retry_after` and `expires_in` on the request response would give them one home.
-- `mintLoginCode` and the sha256 mirror of `authtoken.hashCode` exist twice, in `backend/e2e/db.ts` and `tests/src/data/db.ts`; one copy goes when the API suite is ported.
 - Password field: a show/hide eye toggle on the login and signup forms.
 - A `GET /api/dev/login-code/{hiker}` route in dev/test would let specs read a real minted code instead of planting one; the hash mirror then goes away.
 - Two `authtoken` fakes (`authtoken/fake_store_test.go` keyed by id, `hiker/fake_token_store_test.go` keyed by hash); a shared `authtokentest` package was tried and dropped.
 - Browse filters, by demand: date range and area first ("what's on this weekend near me"), then host; title search last (needs `pg_trgm` or full-text search, a plain index can't serve `ILIKE '%…%'`). A filter is one more `WHERE` condition and leaves the cursor alone while the order stays `(starts_at, id)`.
 - Hike distance and elevation gain on an outing: two nullable columns, fields on create and edit, shown on the card and detail page; then filters on browse. Typed by the host. Decide after the audit whether it goes before the first real hike.
 - A Go test for the page-size clamp (limit 0 → 20, 1000 → 50, with 60 seeded). The API spec's "at most 50" proves nothing on a database with fewer than 51 open outings, which is what CI has.
-- `backend/e2e/types.ts`: `PageResponse.next_cursor` is typed `?: string`; the server sends `string | null`.
 - `Test_ListUpcoming_Pages` comments still say outings 6 and 7 are the tied pair; the code ties 9 and 10.
 - `outing.Cursor` has no JSON tags, so the token carries `StartsAt` and `ID` as keys. Short tags would shrink it; changing them invalidates cursors in open tabs for one request.
 - `decodeCursor` accepts the base64 of JSON `null` and treats it as the first page. Harmless; a strict check would 400.

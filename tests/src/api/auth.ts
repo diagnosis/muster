@@ -37,4 +37,29 @@ export class AuthApi{
         const resp = await this.request.patch('/api/me/profile', {data: input})
         return unwrap<Hiker>(resp)
     }
+    // Always answers 200 with the same sentence, whether or not the email is registered.
+    async forgotPassword(email: string): Promise<ResponseMessage> {
+        const resp = await this.request.post('/api/auth/forgot-password', {data: {email}})
+        return unwrap<ResponseMessage>(resp)
+    }
+    // Says whether a reset token is still usable, without using it.
+    async checkResetToken(token: string): Promise<ResponseMessage> {
+        const resp = await this.request.post('/api/auth/reset-password/check', {data: {token}})
+        return unwrap<ResponseMessage>(resp)
+    }
+    // Uses the token and ends every session the hiker has.
+    async resetPassword(token: string, newPassword: string): Promise<ResponseMessage> {
+        const resp = await this.request.post('/api/auth/reset-password', {data: {token, new_password: newPassword}})
+        return unwrap<ResponseMessage>(resp)
+    }
+    // Always answers 200, whether or not the email is registered.
+    async requestLoginCode(email: string): Promise<ResponseMessage> {
+        const resp = await this.request.post('/api/auth/login-code', {data: {email}})
+        return unwrap<ResponseMessage>(resp)
+    }
+    // Signs the caller in, and verifies the email if it was not verified yet.
+    async verifyLoginCode(email: string, code: string): Promise<Hiker> {
+        const resp = await this.request.post('/api/auth/login-code/verify', {data: {email, code}})
+        return unwrap<Hiker>(resp)
+    }
 }

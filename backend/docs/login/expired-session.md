@@ -46,7 +46,7 @@ The browse list (`GET /api/outings`) returns the same data to everyone and needs
 
 ## Tests
 
-`backend/e2e/tests/detail.spec.ts`:
+`tests/specs/api/detail.spec.ts` and `tests/specs/api/expired-session.spec.ts`:
 
 | Case | Expect |
 |---|---|

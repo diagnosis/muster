@@ -13,6 +13,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  // The CI runner has 4 cores and Playwright would pick 2 workers; the server and Postgres are light enough for 3.
+  workers: process.env.CI ? 3 : undefined,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'html',
   use: {
     actionTimeout: 10_000,

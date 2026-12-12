@@ -36,6 +36,18 @@ export class DBClient{
        )
         return raw
     }
+    // Wrong guesses counted against the hiker's newest unused login code.
+    async loginCodeAttempts(hikerId: string): Promise<number> {
+        const {rows} = await this.pool.query<{attempts: number}>(
+            `SELECT attempts FROM auth_tokens
+             WHERE hiker_id = $1 AND purpose = 'login_code' AND used_at IS NULL
+             ORDER BY created_at DESC LIMIT 1`,
+            [hikerId],
+        )
+        const row = rows[0]
+        if (!row) throw new Error(`hiker ${hikerId} has no unused login code`)
+        return row.attempts
+    }
     async setOutingTimes(outingId: string, startsAt: Date, endsAt: Date | null) {
         await this.pool.query(
             `UPDATE outings SET starts_at = $2, ends_at = $3 WHERE id = $1`,
