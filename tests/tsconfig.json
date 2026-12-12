@@ -17,6 +17,6 @@
      "@utils/*": ["./src/utils/*"]
    }
  },
-  "include": ["src","tests","playwright.config.ts"],
+  "include": ["src","specs","playwright.config.ts"],
 
 }

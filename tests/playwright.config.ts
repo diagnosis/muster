@@ -30,23 +30,23 @@ export default defineConfig({
   projects: [
     {
       name: 'api',
-      testDir: './tests/api',
+      testDir: './specs/api',
       use: {baseURL: 'http://localhost:8088'},
 
     },
     {
       name: 'ui-chromium',
-      testDir: './tests/ui',
+      testDir: './specs/ui',
       use:{...devices['Desktop Chrome'], baseURL:'http://localhost:5173'}
     },
     {
       name: 'ui-mobile-ios',
-      testDir: './tests/ui',
+      testDir: './specs/ui',
       use:{...devices['iPhone 17 Pro'], baseURL:'http://localhost:5173'}
     },
     {
       name: 'ui-mobile-android',
-      testDir:'./tests/ui',
+      testDir:'./specs/ui',
       use:{...devices['Galaxy S24'], baseURL:'http://localhost:5173'}
     }
 
