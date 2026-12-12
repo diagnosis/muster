@@ -5,6 +5,7 @@ import {createHash, randomBytes} from "node:crypto";
 
 
 type MintOverrides = {purpose?: string, ttlHours?: number, ttlMins?: number}
+export type NotificationRow = {kind: string, payload: Record<string, unknown>, emailed_at: Date | null}
 export class DBClient{
     private readonly pool: Pool
     constructor() {
@@ -40,6 +41,15 @@ export class DBClient{
             `UPDATE outings SET starts_at = $2, ends_at = $3 WHERE id = $1`,
             [outingId, startsAt, endsAt],
         )
+    }
+    // Every notification row for a hiker, oldest first. The API hides emailed_at, so tests
+    // that care whether the email went out read it here.
+    async notificationsFor(hikerId: string): Promise<NotificationRow[]> {
+        const res = await this.pool.query<NotificationRow>(
+            `SELECT kind, payload, emailed_at FROM notification_events WHERE hiker_id = $1 ORDER BY created_at`,
+            [hikerId],
+        )
+        return res.rows
     }
     async moveToFront(...outingIds: string[]){
         const soon = new Date(Date.now() + 5 * 60 * 1000)

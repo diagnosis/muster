@@ -18,6 +18,7 @@ import {ProfilePage} from "@pages/ProfilePage";
 import {HikerCardPage} from "@pages/HikerCardPage";
 import {Notifications} from "@pages/components/Notifications";
 import {ConversationsApi} from "@api/conversations";
+import {NotificationsApi} from "@api/notifications";
 import {InboxPage} from "@pages/InboxPage";
 import {ConversationPage} from "@pages/ConversationPage";
 
@@ -30,6 +31,7 @@ export interface Actor{
     outings: OutingsApi
     comments: CommentsApi
     conversations: ConversationsApi
+    notifications: NotificationsApi
 }
 
 type Fixtures = {
@@ -76,13 +78,14 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
              const outings = new OutingsApi(ctx)
              const comments = new CommentsApi(ctx)
              const conversations = new ConversationsApi(ctx)
+             const notifications = new NotificationsApi(ctx)
              let hiker = await auth.signup(input)
              if (verified) {
                  const token = await db.mintVerification(hiker.id)
                  await auth.verifyEmail(token)
                  hiker = await auth.login({ email: input.email, password: input.password })
              }
-             const actor: Actor = { hiker, ctx, password: input.password, dispose: () => ctx.dispose(), auth, outings, comments, conversations }
+             const actor: Actor = { hiker, ctx, password: input.password, dispose: () => ctx.dispose(), auth, outings, comments, conversations, notifications }
              created.push(actor)
              return actor
         } )

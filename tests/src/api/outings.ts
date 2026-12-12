@@ -2,7 +2,17 @@
 
 
 import {APIRequestContext} from "@playwright/test";
-import {CreateOutingInput, JoinRequest, JoinRequestInput, Outing, Page, ResponseMessage} from "@api/types";
+import {
+    CreateOutingInput,
+    JoinRequest,
+    JoinRequestInput,
+    JoinRequestView,
+    Outing,
+    OutingDetail,
+    Page,
+    ResponseMessage,
+    RestoreResponse,
+} from "@api/types";
 import {unwrap} from "@api/http";
 import {defaultJoinRequest, uniqueOuting} from "@data/outings";
 type ListOutingsParams =  {
@@ -21,6 +31,21 @@ export class OutingsApi {
     async create(input: CreateOutingInput = uniqueOuting()) {
         const resp = await this.request.post('/api/outings', { data: input })
         return await unwrap<Outing>(resp)
+    }
+    async detail(outingId: string): Promise<OutingDetail> {
+        const resp = await this.request.get(`/api/outings/${outingId}`)
+        return await unwrap<OutingDetail>(resp)
+    }
+    // Host only. With no status the server returns the pending queue.
+    async listRequests(outingId: string, status?: string): Promise<JoinRequestView[]> {
+        const resp = await this.request.get(`/api/outings/${outingId}/requests`, {
+            params: status ? { status } : {},
+        })
+        return await unwrap<JoinRequestView[]>(resp)
+    }
+    async restoreRequest(requestId: string): Promise<RestoreResponse> {
+        const resp = await this.request.post(`/api/requests/${requestId}/restore`)
+        return await unwrap<RestoreResponse>(resp)
     }
     async cancel(outingId: string){
         const resp = await this.request.post(`/api/outings/${outingId}/cancel`)

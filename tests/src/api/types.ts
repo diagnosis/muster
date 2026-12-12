@@ -108,7 +108,7 @@ export interface CreateOutingInput{
     ends_at?: string | null
 }
 
-export type RequestStatus = 'requested' | 'accepted' | 'declined' | 'withdrawn'
+export type RequestStatus = 'requested' | 'accepted' | 'declined' | 'withdrawn' | 'removed'
 export type JoinRequestInput = {
     role: HikerRole;
     seats_offered?: number; // Driver only
@@ -126,6 +126,59 @@ export interface JoinRequest {
     note?: string
     created_at: string
     updated_at: string
+    requested_at: string
+}
+
+// A join request as the host's list returns it: the request plus who is asking.
+export interface JoinRequestView extends JoinRequest {
+    hiker_name: string
+    hiker_experience: string
+}
+
+// A person on the outing page. The ids are present only for viewers allowed to see them.
+export interface Member {
+    request_id?: string
+    hiker_id?: string
+    name: string
+    experience: string
+}
+
+export interface ListedHiker {
+    hiker_id: string
+    name: string
+    role: HikerRole
+    seats_offered: number
+    guests: number
+    is_me: boolean
+}
+
+// GET /api/outings/{id}. The capacity numbers sit at the top level here, not under `capacity`.
+export interface OutingDetail extends Capacity {
+    outing: Outing
+    host: Member
+    roster: Member[]
+    my_request?: JoinRequest
+    waiting: ListedHiker[]
+    withdrawn: ListedHiker[]
+}
+
+export interface RestoreResponse {
+    message: string
+    id: string
+}
+
+export interface NotificationEvent {
+    id: string
+    hiker_id: string
+    kind: string
+    payload: Record<string, unknown>
+    created_at: string
+    read_at: string | null
+}
+
+export interface NotificationsResponse {
+    notifications: NotificationEvent[]
+    unread_count: number
 }
 
 
