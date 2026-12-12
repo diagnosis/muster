@@ -210,12 +210,48 @@ export interface ConversationResponse{
     id: string
     kind: ConversationKind
     outing_id: string | null
-    dma_a: string | null
+    dm_a: string | null
     dm_b: string | null
     dm_initiator: string | null
     dm_status: DMStatus | null
     dm_declined_by: string | null
     created_at: string
+}
+export interface Participant {
+    hiker_id: string
+    name: string
+}
+// GET /api/conversations/{id}: the conversation with what the page needs to describe it.
+export interface ConversationView {
+    id: string
+    kind: ConversationKind
+    outing_title: string | null
+    outing_starts_at: string | null
+    participants: Participant[]
+    outing_id: string | null
+    outing_host_id: string | null
+    dm_a: string | null
+    dm_b: string | null
+    dm_initiator: string | null
+    dm_status: DMStatus | null
+    dm_declined_by: string | null
+    created_at: string
+    is_discussion_open: boolean | null
+}
+export interface ListMessagesResponse {
+    messages: Message[]
+}
+// GET /api/hikers/{id}: the public card. Never email, gender or verification state.
+export interface HikerCard {
+    id: string
+    name: string
+    experience: Experience
+    home_area?: string
+    bio?: string
+    hosted_count: number
+    went_count: number
+    member_since: string
+    can_dm: boolean
 }
 export interface ListConversationsResponse{
     conversations: ConversationSummary[]
