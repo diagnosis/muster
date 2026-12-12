@@ -1,6 +1,6 @@
 import {APIRequestContext} from "@playwright/test";
 import {assertOk, unwrap} from "@api/http";
-import {Hiker, LoginInput, RegisterInput, ResponseMessage} from "@api/types";
+import {Hiker, LoginInput, RegisterInput, ResponseMessage, UpdateProfileInput} from "@api/types";
 
 
 export class AuthApi{
@@ -30,6 +30,11 @@ export class AuthApi{
     }
     async me(){
         const resp = await this.request.get('/api/auth/me')
+        return unwrap<Hiker>(resp)
+    }
+    // A missing field is left as it is.
+    async updateProfile(input: UpdateProfileInput): Promise<Hiker> {
+        const resp = await this.request.patch('/api/me/profile', {data: input})
         return unwrap<Hiker>(resp)
     }
 }

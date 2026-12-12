@@ -45,6 +45,9 @@ export interface Hiker{
     verified_at: string | null
 }
 
+// PATCH /api/me/profile
+export type UpdateProfileInput = Partial<Pick<RegisterInput, 'name' | 'experience' | 'home_area' | 'bio' | 'gender'>>
+
 export interface ResponseMessage{
     message: string
 }
@@ -106,6 +109,13 @@ export interface CreateOutingInput{
     pace: Pace
     notes?: string
     ends_at?: string | null
+}
+
+// GET /api/me/outings
+export interface MyOutings {
+    hosting: Outing[]
+    joined: Outing[]
+    requested: Outing[]
 }
 
 // PATCH /api/outings/{id}: every field is optional, and a missing field is left as it is.

@@ -7,6 +7,7 @@ import {
     JoinRequest,
     JoinRequestInput,
     JoinRequestView,
+    MyOutings,
     Outing,
     OutingDetail,
     Page,
@@ -28,6 +29,11 @@ export class OutingsApi {
         const resp =
             await this.request.get('/api/outings', {params})
         return await unwrap<Page<Outing>>(resp)
+    }
+    // The caller's outings by relationship: hosting, joined (accepted), requested (pending).
+    async mine(): Promise<MyOutings> {
+        const resp = await this.request.get('/api/me/outings')
+        return await unwrap<MyOutings>(resp)
     }
     async create(input: CreateOutingInput = uniqueOuting()) {
         const resp = await this.request.post('/api/outings', { data: input })
