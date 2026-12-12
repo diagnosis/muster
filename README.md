@@ -111,7 +111,10 @@ Three suites, each proving what the others can't:
 
 - **Unit** (`go test ./... -race`): 236 tests over the service layer against in-memory fakes: the request state machine, the capacity table, visibility, validation, pagination, sessions. Rules are written test-first.
 - **API** (`backend/e2e`): 116 Playwright tests speaking real HTTP to a real database. This is where the SQL and the JSON are proven. Each test creates its own actors with unique emails, so there is no shared state and no cleanup.
-- **Browser** (`frontend/e2e`): 70 Playwright tests, each run on a desktop viewport and a phone-sized one.
+- **Browser** (`tests/`): N Playwright tests built on page objects and
+  fixtures, each run on desktop Chromium, iOS WebKit and Android Chrome,
+  plus four end-to-end smoke journeys with two users in separate browsers.
+  CI runs them against a production build.
 
 **CI:** every pull request to `main` runs lint and unit tests, then starts a throwaway PostgreSQL container, migrates it, boots the server and runs both Playwright suites. Nothing in CI touches production. Green gates the merge.
 
