@@ -19,7 +19,7 @@ export default tseslint.config(
 
     // Playwright rules, only for test files
     {
-        files: ['tests/**/*.ts'],
+        files: ['specs/**/*.ts'],
         extends: [playwright.configs['flat/recommended']],
         rules: {
             'playwright/expect-expect': ['warn', {
