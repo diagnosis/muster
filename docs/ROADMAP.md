@@ -56,7 +56,7 @@ In this order. Items can be added.
 2. **One refresh at a time across tabs.** Three or more tabs refreshing at the same instant (a laptop waking) present the same token; the third is refused, and since #62 a refusal clears the cookies. Wrap the client's refresh in a Web Locks lock so tabs take turns.
 3. **Comments over SSE.** The comments list is the last part of the outing page still polling (`refetchInterval: 30_000`). A `comment.changed` poke with the outing id, the page invalidates `['comments', id]`, and the interval goes.
 4. **Polish batch.** A fixed pick from the ledger, chosen once: things a first-time hiker or host would notice on the real hike.
-5. **API cases still to write.** The port of `backend/e2e` is done (see Shipped). Left to add by hand: two accepts racing for the last spot, a driver with more guests than seats, a reply to a removed comment, comment length limits, and three session cases that send a tampered cookie (a garbage access token, a garbage refresh token, two refreshes at once with the same token).
+5. **API cases still to write.** The port of `backend/e2e` is done (see Shipped). Left to add by hand: two accepts racing for the last spot, a driver with more guests than seats, a reply to a removed comment, comment length limits.
 6. **One real hike organized through Muster.** v1 is done when boots hit dirt.
 
 ### Known bugs
