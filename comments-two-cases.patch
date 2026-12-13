@@ -1,0 +1,35 @@
+diff --git a/tests/specs/api/comments.spec.ts b/tests/specs/api/comments.spec.ts
+index 17b0f6c..620ce9b 100644
+--- a/tests/specs/api/comments.spec.ts
++++ b/tests/specs/api/comments.spec.ts
+@@ -175,3 +175,30 @@ test.describe("comments: likes", () => {
+         await expect(host.comments.likeComment(outing.id, comment.id)).rejects.toMatchObject({httpStatus: 409})
+     })
+ })
++
++test.describe("comments: body and removed parents", () => {
++
++    test("a removed comment cannot be replied to", async ({createActor}) => {
++        const [host, member] = await Promise.all([createActor(), createActor()])
++        const outing = await host.outings.create()
++        const jr = await member.outings.joinRequest(outing.id)
++        await host.outings.acceptRequest(jr.id)
++        const top = await host.comments.addComment(outing.id, {body: "meet at the upper lot", parent_id: null})
++        await host.comments.deleteComment(outing.id, top.id)
++
++        await expect(member.comments.addComment(outing.id, {body: "which one?", parent_id: top.id}))
++            .rejects.toMatchObject({httpStatus: 409})
++    })
++
++    test("a comment body is 1 to 2000 characters", async ({createActor}) => {
++        const host = await createActor()
++        const outing = await host.outings.create()
++
++        await expect(host.comments.addComment(outing.id, {body: "", parent_id: null}))
++            .rejects.toMatchObject({httpStatus: 400})
++        await expect(host.comments.addComment(outing.id, {body: "a".repeat(2001), parent_id: null}))
++            .rejects.toMatchObject({httpStatus: 400})
++        const longest = await host.comments.addComment(outing.id, {body: "a".repeat(2000), parent_id: null})
++        expect(longest.body).toHaveLength(2000)
++    })
++})
