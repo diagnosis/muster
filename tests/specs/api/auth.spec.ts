@@ -265,4 +265,35 @@ test.describe("auth: login codes", () => {
         await actor.auth.verifyLoginCode(actor.hiker.email, newer)
         await expect(actor.auth.verifyLoginCode(actor.hiker.email, newer)).rejects.toMatchObject({httpStatus: 401})
     })
+
+    test("a garbage access token is refused, and refresh still works", async ({createActor, newApiContext}) => {
+        const actor = await createActor()
+        const {cookies} = await actor.ctx.storageState()
+        const tampered = cookies.map((c) => c.name === "access_token" ? {...c, value: "garbage"} : c)
+        const auth = new AuthApi(await newApiContext({cookies: tampered}))
+
+        await expect(auth.me()).rejects.toMatchObject({httpStatus: 401})
+
+        const hiker = await auth.refresh()
+        expect(hiker.id).toBe(actor.hiker.id)
+    })
+
+    test("a garbage refresh token will return 401", async ({createActor, newApiContext})=>{
+        const actor = await createActor()
+        const {cookies} = await actor.ctx.storageState()
+        const tampered = cookies.map(c=> c.name === "refresh_token"?{...c, value:"garbage"}:c)
+        const auth = new AuthApi(await newApiContext({cookies:tampered}))
+
+        await expect(auth.refresh()).rejects.toMatchObject({httpStatus: 401})
+    })
+
+    test("two refreshes at once", async({createActor, newApiContext})=>{
+        const actor = await createActor()
+        const {cookies} = await actor.ctx.storageState()
+        const auth = new AuthApi(await newApiContext({cookies}))
+        const [first, second] = await Promise.all([auth.refresh(), actor.auth.refresh()])
+
+        expect(first.id).toBe(actor.hiker.id)
+        expect(second.id).toBe(actor.hiker.id)
+    })
 })
