@@ -1,4 +1,4 @@
-.PHONY: fmt lint build test check run psql migrate-up migrate-down migrate-status migrate-create e2e
+.PHONY: fmt lint build test check run psql migrate-up migrate-down migrate-status migrate-create
 
 -include .env
 export
@@ -46,9 +46,6 @@ migrate-status:
 
 migrate-create:
 	@goose -dir migrations create $(name) sql
-
-e2e:
-	cd e2e && npx playwright test
 
 NEON_PROJECT_ID ?= cold-hall-53463147
 E2E_PARENT ?= main

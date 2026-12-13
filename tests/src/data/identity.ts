@@ -34,3 +34,8 @@ export function uniqueIdentity():RegisterInput{
         experience: experience
     }
 }
+
+// A valid password that differs on every call, so specs hold no password literals.
+export function newPassword(): string {
+    return `Fresh${tag()}7Zq`
+}

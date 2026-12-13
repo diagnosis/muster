@@ -41,7 +41,6 @@ backend/
   internal/postgres      implements every Storage interface; owns error translation
   internal/config        env-driven config, loud validation
   migrations             goose SQL migrations
-  e2e                    Playwright API suite
 frontend/
   src                    routes, queries, components
 tests/
@@ -99,7 +98,6 @@ cd backend
 make migrate-up   # apply migrations to DATABASE_URL
 make check        # gofmt + golangci-lint + build + unit tests (race detector on)
 make run          # boots on :8088 (make dev runs it under air, with reload)
-make e2e          # Playwright API suite; the server must be running
 ```
 
 ```bash
@@ -128,10 +126,12 @@ Optional backend env: `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST` (defaults 10 and 2
 Three suites, each proving what the others can't:
 
 - **Unit** (`go test ./... -race`): 236 tests over the service layer against in-memory fakes: the request state machine, the capacity table, visibility, validation, pagination, sessions. Rules are written test-first.
-- **API** (`backend/e2e`): 116 Playwright tests speaking real HTTP to a real database. This is where the SQL and the JSON are proven. Each test creates its own actors with unique emails, so there is no shared state and no cleanup.
-- **Browser** (`tests/`): 160 Playwright tests built on page objects and fixtures, each run on desktop Chromium, iOS WebKit and Android Chrome. Four of them are end-to-end smoke journeys with two users in separate browsers. CI runs them against a production build. Conventions and layout are in [`tests/README.md`](tests/README.md).
+- **API** (`tests/specs/api`): over 130 Playwright tests speaking real HTTP to a real database. This is where the SQL and the JSON are proven. Each test creates its own actors with unique emails, so there is no shared state and no cleanup.
+- **Browser** (`tests/specs/ui`): 160 Playwright tests built on page objects and fixtures, each run on desktop Chromium, iOS WebKit and Android Chrome. Four of them are end-to-end smoke journeys with two users in separate browsers. CI runs them against a production build.
 
-**CI:** every pull request to `main` runs lint and unit tests, then starts a throwaway PostgreSQL container, migrates it, boots the server and runs both Playwright suites. Nothing in CI touches production. Green gates the merge.
+Both Playwright suites share one set of typed API clients and fixtures. Conventions and layout are in [`tests/README.md`](tests/README.md).
+
+**CI:** every pull request to `main` runs lint and unit tests, then starts a throwaway PostgreSQL container, migrates it, boots the server and runs the whole Playwright suite, API and browser. Nothing in CI touches production. Green gates the merge.
 
 **Deploy:** a push to `main` that changes `backend/` runs the migrations against production through an SSH tunnel, ships the new binary, restarts the service and checks `/health`. Migrations run before the new binary, so they are expand-only.
 

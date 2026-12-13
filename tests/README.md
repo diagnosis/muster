@@ -4,7 +4,7 @@ Playwright tests for Muster, written in TypeScript. They run against a real back
 
 - 160 browser tests in `specs/ui`, each run on three projects: desktop Chromium, iOS WebKit and Android Chrome.
 - Four of those are smoke journeys: full flows with two signed-in users in separate browsers.
-- `specs/api` holds the start of the API suite. The rest still lives in `backend/e2e` until it is ported.
+- Over 130 API tests in `specs/api`, ported from the old `backend/e2e` suite onto the same clients and fixtures. They need no browser and run in a few seconds.
 
 ## Running
 
@@ -62,7 +62,7 @@ test("The sender sees it as waiting", async ({ createActor, loginAs, inbox }) =>
 })
 ```
 
-- `createActor()` signs up a new hiker through the API, verifies the email, logs in, and returns an actor with its own request context and one client per resource (`actor.outings`, `actor.comments`, `actor.conversations`). Contexts are disposed after the test.
+- `createActor()` signs up a new hiker through the API, verifies the email, logs in, and returns an actor with its own request context and one client per resource (`actor.auth`, `actor.outings`, `actor.comments`, `actor.conversations`, `actor.notifications`, `actor.hikers`). Contexts are disposed after the test.
 - `loginAs(actor)` copies that actor's cookies into the browser.
 - Page objects (`inbox`, `detailsPage`, `conversations`, and so on) are fixtures bound to the test's page.
 - `openAs(actor)` opens a second browser context signed in as another actor and returns its page. It is closed after the test.

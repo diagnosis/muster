@@ -18,6 +18,8 @@ import {ProfilePage} from "@pages/ProfilePage";
 import {HikerCardPage} from "@pages/HikerCardPage";
 import {Notifications} from "@pages/components/Notifications";
 import {ConversationsApi} from "@api/conversations";
+import {NotificationsApi} from "@api/notifications";
+import {HikersApi} from "@api/hikers";
 import {InboxPage} from "@pages/InboxPage";
 import {ConversationPage} from "@pages/ConversationPage";
 
@@ -30,13 +32,18 @@ export interface Actor{
     outings: OutingsApi
     comments: CommentsApi
     conversations: ConversationsApi
+    notifications: NotificationsApi
+    hikers: HikersApi
 }
+
+type Cookies = Awaited<ReturnType<APIRequestContext['storageState']>>['cookies']
 
 type Fixtures = {
     createActor: (overrides?: Partial<RegisterInput>, options?:{verified?:boolean}) => Promise<Actor>
     header: Header
     loginAs: (actor:Actor) => Promise<void>
     openAs: (actor:Actor) => Promise<Page>
+    newApiContext: (options?: { cookies?: Cookies }) => Promise<APIRequestContext>
     openResetPage: (options?: { expired?: boolean }) => Promise<{ actor: Actor; raw: string }>
     loginPage: LoginPage
     signupPage: SignupPage
@@ -76,17 +83,30 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
              const outings = new OutingsApi(ctx)
              const comments = new CommentsApi(ctx)
              const conversations = new ConversationsApi(ctx)
+             const notifications = new NotificationsApi(ctx)
+             const hikers = new HikersApi(ctx)
              let hiker = await auth.signup(input)
              if (verified) {
                  const token = await db.mintVerification(hiker.id)
                  await auth.verifyEmail(token)
                  hiker = await auth.login({ email: input.email, password: input.password })
              }
-             const actor: Actor = { hiker, ctx, password: input.password, dispose: () => ctx.dispose(), auth, outings, comments, conversations }
+             const actor: Actor = { hiker, ctx, password: input.password, dispose: () => ctx.dispose(), auth, outings, comments, conversations, notifications, hikers }
              created.push(actor)
              return actor
         } )
         await Promise.all(created.map(actor => actor.dispose()))
+    },
+    // A bare request context, optionally seeded with cookies, for tests about sessions:
+    // an anonymous caller, or one holding only some of an actor's cookies. Disposed after the test.
+    newApiContext: async ({}, use) => {
+        const contexts: APIRequestContext[] = []
+        await use(async ({ cookies = [] } = {}) => {
+            const ctx = await request.newContext({ storageState: { cookies, origins: [] } })
+            contexts.push(ctx)
+            return ctx
+        })
+        await Promise.all(contexts.map((ctx) => ctx.dispose()))
     },
     openResetPage: async({createActor, resetPasswordPage, db}, use) => {
         await use(async (options = {}) => {

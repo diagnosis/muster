@@ -1,6 +1,6 @@
 // src/data/outings.ts
 
-import {CreateOutingInput, JoinRequestInput} from "@api/types";
+import {CreateOutingInput, JoinRequestInput, Outing} from "@api/types";
 import {pick, tag} from "@data/identity";
 import {hoursFromNowISO} from "@utils/date";
 
@@ -54,4 +54,11 @@ export function defaultJoinRequest(overrides: Partial<JoinRequestInput> = {}) :J
         guests: 0,
         ...overrides
     }
+}
+
+// Every outing gets a group chat when it is created. The field is nullable on the wire,
+// so tests go through this to get a plain string or a clear failure.
+export function chatIdOf(outing: Outing): string {
+    if (!outing.conversation_id) throw new Error(`outing ${outing.id} has no conversation`)
+    return outing.conversation_id
 }

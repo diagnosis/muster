@@ -7,8 +7,8 @@ on:
     inputs:
       suite:
         type: choice
-        options: [both, backend, frontend]
-        default: both
+        options: [all, api, ui, smoke]
+        default: all
 
 jobs:
   check:
@@ -67,29 +67,15 @@ jobs:
           ./muster &
           curl --retry 15 --retry-delay 2 --retry-connrefused --retry-all-errors -sS http://localhost:8088/api/health
 
-      - name: Install e2e deps
-        if: inputs.suite != 'frontend'
-        run: npm ci
-        working-directory: backend/e2e
-
-      - name: Run suite
-        if: inputs.suite != 'frontend'
-        env:
-          BASE_URL: "http://localhost:8088"
-        run: make e2e
-
       - name: Install frontend deps
-        if: inputs.suite != 'backend'
         run: npm ci
         working-directory: frontend
 
       - name: Install test deps
-        if: inputs.suite != 'backend'
         run: npm ci
         working-directory: tests
 
       - name: Cache Playwright browsers
-        if: inputs.suite != 'backend'
         id: pw-cache
         uses: actions/cache@v4
         with:
@@ -97,23 +83,28 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('tests/package-lock.json') }}
 
       - name: Install Playwright browsers
-        if: inputs.suite != 'backend' && steps.pw-cache.outputs.cache-hit != 'true'
+        if: steps.pw-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium webkit
         working-directory: tests
 
       - name: Install Playwright OS deps
-        if: inputs.suite != 'backend' && steps.pw-cache.outputs.cache-hit == 'true'
+        if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium webkit
         working-directory: tests
 
       - name: Lint and typecheck tests
-        if: inputs.suite != 'backend'
         run: npm run lint && npm run typecheck
         working-directory: tests
 
+      # A pull request runs everything. A manual run can pick one part.
       - name: Run Playwright suite
-        if: inputs.suite != 'backend'
-        run: npx playwright test
+        run: |
+          case "${{ inputs.suite }}" in
+            api)   npm run test:api ;;
+            ui)    npm run test:ui ;;
+            smoke) npm run test:smoke ;;
+            *)     npm test ;;
+          esac
         working-directory: tests
 
       - name: Upload Playwright report

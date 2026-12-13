@@ -2,7 +2,13 @@
 
 import {APIRequestContext} from "@playwright/test";
 import {assertOk, unwrap} from "@api/http";
-import {ConversationResponse, ListConversationsResponse, Message} from "@api/types";
+import {
+    ConversationResponse,
+    ConversationView,
+    ListConversationsResponse,
+    ListMessagesResponse,
+    Message,
+} from "@api/types";
 
 export class ConversationsApi{
     constructor(private readonly request:APIRequestContext) {
@@ -26,6 +32,14 @@ export class ConversationsApi{
     async list():Promise<ListConversationsResponse>{
         const resp = await this.request.get('/api/conversations')
         return unwrap<ListConversationsResponse>(resp)
+    }
+    async get(conversationId: string): Promise<ConversationView> {
+        const resp = await this.request.get(`/api/conversations/${conversationId}`)
+        return unwrap<ConversationView>(resp)
+    }
+    async listMessages(conversationId: string): Promise<ListMessagesResponse> {
+        const resp = await this.request.get(`/api/conversations/${conversationId}/messages`)
+        return unwrap<ListMessagesResponse>(resp)
     }
     async postMessage(conversationId:string, input:{body:string}):Promise<Message>{
         const resp = await this.request.post(`/api/conversations/${conversationId}/messages`, {data:input})

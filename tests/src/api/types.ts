@@ -45,6 +45,9 @@ export interface Hiker{
     verified_at: string | null
 }
 
+// PATCH /api/me/profile
+export type UpdateProfileInput = Partial<Pick<RegisterInput, 'name' | 'experience' | 'home_area' | 'bio' | 'gender'>>
+
 export interface ResponseMessage{
     message: string
 }
@@ -108,7 +111,17 @@ export interface CreateOutingInput{
     ends_at?: string | null
 }
 
-export type RequestStatus = 'requested' | 'accepted' | 'declined' | 'withdrawn'
+// GET /api/me/outings
+export interface MyOutings {
+    hosting: Outing[]
+    joined: Outing[]
+    requested: Outing[]
+}
+
+// PATCH /api/outings/{id}: every field is optional, and a missing field is left as it is.
+export type UpdateOutingInput = Partial<CreateOutingInput> & { clear_ends_at?: boolean }
+
+export type RequestStatus = 'requested' | 'accepted' | 'declined' | 'withdrawn' | 'removed'
 export type JoinRequestInput = {
     role: HikerRole;
     seats_offered?: number; // Driver only
@@ -126,6 +139,59 @@ export interface JoinRequest {
     note?: string
     created_at: string
     updated_at: string
+    requested_at: string
+}
+
+// A join request as the host's list returns it: the request plus who is asking.
+export interface JoinRequestView extends JoinRequest {
+    hiker_name: string
+    hiker_experience: string
+}
+
+// A person on the outing page. The ids are present only for viewers allowed to see them.
+export interface Member {
+    request_id?: string
+    hiker_id?: string
+    name: string
+    experience: string
+}
+
+export interface ListedHiker {
+    hiker_id: string
+    name: string
+    role: HikerRole
+    seats_offered: number
+    guests: number
+    is_me: boolean
+}
+
+// GET /api/outings/{id}. The capacity numbers sit at the top level here, not under `capacity`.
+export interface OutingDetail extends Capacity {
+    outing: Outing
+    host: Member
+    roster: Member[]
+    my_request?: JoinRequest
+    waiting: ListedHiker[]
+    withdrawn: ListedHiker[]
+}
+
+export interface RestoreResponse {
+    message: string
+    id: string
+}
+
+export interface NotificationEvent {
+    id: string
+    hiker_id: string
+    kind: string
+    payload: Record<string, unknown>
+    created_at: string
+    read_at: string | null
+}
+
+export interface NotificationsResponse {
+    notifications: NotificationEvent[]
+    unread_count: number
 }
 
 
@@ -154,12 +220,48 @@ export interface ConversationResponse{
     id: string
     kind: ConversationKind
     outing_id: string | null
-    dma_a: string | null
+    dm_a: string | null
     dm_b: string | null
     dm_initiator: string | null
     dm_status: DMStatus | null
     dm_declined_by: string | null
     created_at: string
+}
+export interface Participant {
+    hiker_id: string
+    name: string
+}
+// GET /api/conversations/{id}: the conversation with what the page needs to describe it.
+export interface ConversationView {
+    id: string
+    kind: ConversationKind
+    outing_title: string | null
+    outing_starts_at: string | null
+    participants: Participant[]
+    outing_id: string | null
+    outing_host_id: string | null
+    dm_a: string | null
+    dm_b: string | null
+    dm_initiator: string | null
+    dm_status: DMStatus | null
+    dm_declined_by: string | null
+    created_at: string
+    is_discussion_open: boolean | null
+}
+export interface ListMessagesResponse {
+    messages: Message[]
+}
+// GET /api/hikers/{id}: the public card. Never email, gender or verification state.
+export interface HikerCard {
+    id: string
+    name: string
+    experience: Experience
+    home_area?: string
+    bio?: string
+    hosted_count: number
+    went_count: number
+    member_since: string
+    can_dm: boolean
 }
 export interface ListConversationsResponse{
     conversations: ConversationSummary[]
