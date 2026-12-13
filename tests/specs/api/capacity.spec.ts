@@ -83,6 +83,21 @@ test.describe("capacity at accept", () => {
 
         await expect(host.outings.acceptRequest(jr.id)).rejects.toMatchObject({httpStatus: 409})
     })
+
+    test("two accepts racing for the last spot: one wins, the other gets 409", async ({createActor})=>{
+        const [host, hiker1, hiker2] = await Promise.all([createActor(), createActor(), createActor()])
+        const outing = await host.outings.create(uniqueOuting({max_size:2, host_seats:2}))
+        const j1 = await hiker1.outings.joinRequest(outing.id)
+        const j2 = await hiker2.outings.joinRequest(outing.id)
+        const res = await Promise.allSettled([host.outings.acceptRequest(j1.id), host.outings.acceptRequest(j2.id)])
+
+        const accepted = res.filter(r => r.status === "fulfilled")
+        const refused = res.filter((r => r.status === "rejected"))
+
+        expect(accepted).toHaveLength(1)
+        expect(refused).toHaveLength(1)
+        expect(refused[0]).toMatchObject({reason: {httpStatus: 409}})
+    })
 })
 
 test.describe("capacity on the browse list", () => {
