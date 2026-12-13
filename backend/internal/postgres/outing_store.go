@@ -440,11 +440,12 @@ func (s *OutingStore) SetJoinRequestStatus(ctx context.Context, id uuid.UUID, st
 	return nil
 }
 
-// AcceptIfCapacity atomically flips a pending request to accepted iff
-// the outing has room: headcount (host + accepted + candidate + guests)
-// must fit max_size, and riders must additionally fit seat capacity
-// (host_seats + accepted drivers' seats_offered). The count and flip
-// happen in one statement so concurrent accepts can't oversell.
+// AcceptIfCapacity flips a pending request to accepted iff the outing
+// has room: headcount (host + accepted + candidate + guests) must fit
+// max_size, and riders must additionally fit seat capacity (host_seats
+// + accepted drivers' seats_offered). It first locks the outing row, so
+// two accepts for one outing take turns and the second counts the
+// first; the count and flip then run in the same transaction.
 // Missing request → NotFound; full or not pending → Conflict.
 func (s *OutingStore) AcceptIfCapacity(ctx context.Context, requestID uuid.UUID) error {
 	q := `
@@ -507,7 +508,19 @@ marker AS(
 SELECT updated_at FROM accepted;
 `
 	var updatedAt time.Time
-	err := s.pool.QueryRow(ctx, q, requestID).Scan(&updatedAt)
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		// Lock the outing so two accepts for it take turns. The lock has to be
+		// its own statement: the UPDATE below then starts after the other accept
+		// has committed, and its count sees that accept.
+		lockQ := `
+        SELECT 1 FROM outings
+        WHERE id = (SELECT outing_id FROM join_requests WHERE id = $1)
+        FOR UPDATE`
+		if _, err := tx.Exec(ctx, lockQ, requestID); err != nil {
+			return err
+		}
+		return tx.QueryRow(ctx, q, requestID).Scan(&updatedAt)
+	})
 	if err == nil {
 		return nil
 	}
