@@ -60,13 +60,20 @@ test.describe("capacity notes", ()=>{
     })
 
     test("Full and Short", async({createActor, detailsPage})=>{
-        const host = await createActor()
-        const driver = await createActor()
-        const outing = await host.outings.create(uniqueOuting({max_size:2, host_seats:0}))
-        const jr = await driver.outings.joinRequest(outing.id, defaultJoinRequest({role:"driver",seats_offered:1}))
-        await host.outings.acceptRequest(jr.id)
+        const [host, driver1, rider, driver2] = await Promise.all([createActor(), createActor(), createActor(), createActor()])
+        const outing = await host.outings.create(uniqueOuting({max_size:3, host_seats:0}))
+        // driver1 and a rider join: 3 people, 3 seats
+        const jr1 = await driver1.outings.joinRequest(outing.id, defaultJoinRequest({role:"driver", seats_offered:3}))
+        await host.outings.acceptRequest(jr1.id)
+        const jr2 = await rider.outings.joinRequest(outing.id)
+        await host.outings.acceptRequest(jr2.id)
+        // driver1 leaves and takes the seats; driver2 brings only 2: 3 people, 2 seats
+        await driver1.outings.withdrawRequest(outing.id)
+        const jr3 = await driver2.outings.joinRequest(outing.id, defaultJoinRequest({role:"driver", seats_offered:2}))
+        await host.outings.acceptRequest(jr3.id)
+
         await detailsPage.goto(outing.id)
-        await expect(detailsPage.capacity).toHaveText("2 going · 0 of 1 spots left")
+        await expect(detailsPage.capacity).toHaveText("3 going · 0 of 2 spots left")
         await expect(detailsPage.capacityNote).toHaveText(CAPACITY_NOTE.full)
     })
 
