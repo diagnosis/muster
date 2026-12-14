@@ -45,6 +45,8 @@ Test suites: Go unit tests against a fake store, a Playwright API suite (14 spec
 | Expired session on a public route (PR #62) | The outing page showed the logged-out view to a logged-in member after the access token expired with the tab open. The detail route allows anonymous viewers, so a request without an access token got a 200 with the public view, and the client refreshes only on 401. Now a request with no valid access token but a `refresh_token` cookie gets a 401, and the client's refresh-and-retry does the rest. A refresh the server refuses also clears both cookies, so a dead cookie can't keep a visitor off public pages. Design in `backend/docs/login/expired-session.md` |
 | Browser suite rebuilt (PR #68, #69 and the suite move) | The browser suite was rewritten from 70 tests without page objects into `tests/`: typed API clients, one request context per actor, fixtures, page objects, API-first setup, and locators chosen by role, then label, then test id. The frontend gained named regions, `role="alert"` on errors, `role="status"` on notices and fixed test ids to support it. 160 tests on three browser projects, plus `openAs` for a second signed-in browser and four smoke journeys tagged `@smoke`. Bugs the suite found, fixed in the same PRs: a late web font (`display=swap`) reflowed the page and moved roster rows under a tap on a 360px screen, so fonts are now self-hosted; a "Load more" click was lost when a background refetch (stream open, or any `outing.changed` poke) cancelled the in-flight next-page request, so those invalidations now pass `cancelRefetch: false` and the second pass of `invalidateFresh` touches only queries on first load; a failed accept left its error in the next request's modal; a failed withdraw, a failed accept, decline, reopen or close of a conversation and a failed message delete showed nothing; notification rows were mouse-only and unread was colour only. `frontend/e2e` is retired |
 | API suite ported into `tests/` | `backend/e2e` (116 tests in one folder with its own helpers and types) was rewritten onto the browser suite's typed clients and fixtures as `tests/specs/api`, and deleted. Long tests that proved several things were split, validation cases became table-generated tests, and notification checks now compare the whole sequence of kinds. One Playwright project list, one `npm test`, one CI step; `make e2e` is gone |
+| Concurrent accepts could overfill an outing (PR #72) | Found by a new API test that fires two accepts for the last spot at once: it failed 25 of 50 runs, leaving outings with `max_size` 2 holding 3 people. `AcceptIfCapacity` counted and updated in one statement, which is not atomic across callers under Read Committed: both accepts counted zero. The accept now runs in a transaction that first locks the outing row (`FOR UPDATE`), so the second waits, counts the first, and gets 409. 100 of 100 green after the fix |
+| Driver seat rule | A driver must offer seats for their own party plus one: `seats_offered >= guests + 2`. Before, a driver could offer one seat, bring three guests, and still skip the seat check at accept. Refused at request and at edit with a message that names the number; the join form sets the same minimum. A consequence: an outing can no longer become short of seats by people joining, only by a driver leaving. Existing accepted requests are not re-checked |
 
 ---
 
@@ -56,7 +58,7 @@ In this order. Items can be added.
 2. **One refresh at a time across tabs.** Three or more tabs refreshing at the same instant (a laptop waking) present the same token; the third is refused, and since #62 a refusal clears the cookies. Wrap the client's refresh in a Web Locks lock so tabs take turns.
 3. **Comments over SSE.** The comments list is the last part of the outing page still polling (`refetchInterval: 30_000`). A `comment.changed` poke with the outing id, the page invalidates `['comments', id]`, and the interval goes.
 4. **Polish batch.** A fixed pick from the ledger, chosen once: things a first-time hiker or host would notice on the real hike.
-5. **API cases still to write.** The port of `backend/e2e` is done (see Shipped). Left to add by hand: two accepts racing for the last spot, a driver with more guests than seats, a reply to a removed comment, comment length limits.
+5. ~~API cases still to write.~~ Done: the port (PR #71), the accept race (PR #72), the comment cases (PR #73) and the driver seat rule are all in. See Shipped.
 6. **One real hike organized through Muster.** v1 is done when boots hit dirt.
 
 ### Known bugs
@@ -66,6 +68,10 @@ In this order. Items can be added.
 
 ### Polish ledger (not blocking v1; do in batches)
 
+- `AcceptIfCapacity` can be simplified now that the outing row is locked first: read the accepted members, decide in Go with the capacity rule the service already tests, then a plain `UPDATE`. The one large statement was written for an atomicity it did not provide.
+- The race test in `capacity.spec.ts` checks the two responses but not the stored state. Add: one request `accepted`, one still `requested`.
+- Other check-then-act paths have not been audited for the same race (an accepted member changing guests or role, restore).
+- Join form: when guests go up, the seats field is flagged by its new minimum but not raised for the user.
 - Forms: login, signup, profile, create and edit outing.
 - Outings list and card: one shared `OutingMeta` component for the card and the detail page.
 - Detail page labels on a started outing ("Requested — waiting on host", "You're going!").
