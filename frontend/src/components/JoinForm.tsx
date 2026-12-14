@@ -17,6 +17,8 @@ export function JoinForm({ outingId, onClose, initial }: JoinProps) {
   const [guests, setGuests] = useState(initial?.guests ?? 0)
   const [note, setNote] = useState<string>(initial?.note ?? '')
 
+  const minSeats = guests + 2
+
   const joinReqMutation = useJoinRequestMutation(outingId)
   const editJoinReqMutation = useEditMyRequestMutation(outingId)
   const mutation = initial ? editJoinReqMutation : joinReqMutation
@@ -76,7 +78,7 @@ export function JoinForm({ outingId, onClose, initial }: JoinProps) {
               checked={hikerRole === 'driver'}
               onChange={(e) => {
                 setHikerRole(e.target.value as HikerRole)
-                setSeats(0)
+                setSeats(minSeats)
               }}
             />
             Driver
@@ -91,13 +93,13 @@ export function JoinForm({ outingId, onClose, initial }: JoinProps) {
             <input
               aria-describedby={'seats-offered-hint'}
               type="number"
-              min={0}
+              min={minSeats}
               value={seats}
               onChange={(e) => setSeats(Number(e.target.value))}
             />
           </label>
           <p id={'seats-offered-hint'} className={styles.hint}>
-            Includes your seat — 4 means you + 3 riders
+            Includes your seat. Offer at least {minSeats}: yours, one per guest, and one for another hiker.
           </p>
         </>
       )}

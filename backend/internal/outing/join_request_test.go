@@ -66,6 +66,30 @@ func Test_RequestJoin_DriverZeroSeats(t *testing.T) {
 	wantStatus(t, err, apperr.CodeBadRequest)
 }
 
+func Test_RequestJoin_DriverSeatsBelowPartyPlusOne(t *testing.T) {
+	svc, f, _, _ := newTestService(t)
+
+	hostID := uuid.New()
+	hikerID := uuid.New()
+	o := seedOuting(6, 4, StatusOpen, hostID, f)
+	_, err := svc.RequestJoin(context.Background(), hikerID, o.ID, JoinInput{Role: RoleDriver, SeatsOffered: 3, Guests: 2})
+
+	wantStatus(t, err, apperr.CodeBadRequest)
+}
+
+func Test_RequestJoin_DriverSeatsCoverPartyPlusOne(t *testing.T) {
+	svc, f, _, _ := newTestService(t)
+
+	hostID := uuid.New()
+	hikerID := uuid.New()
+	o := seedOuting(6, 4, StatusOpen, hostID, f)
+	_, err := svc.RequestJoin(context.Background(), hikerID, o.ID, JoinInput{Role: RoleDriver, SeatsOffered: 4, Guests: 2})
+
+	if err != nil {
+		t.Fatalf("expected no error got %v", err)
+	}
+}
+
 func Test_RequestJoin_TooManyGuests(t *testing.T) {
 	svc, f, _, _ := newTestService(t)
 
@@ -145,7 +169,7 @@ func Test_RequestJoin_AfterWithdrawTakesNewDetails(t *testing.T) {
 
 	r2, err := svc.RequestJoin(context.Background(), hikerID, o.ID, JoinInput{
 		Role:         RoleDriver,
-		SeatsOffered: 2,
+		SeatsOffered: 3,
 		Guests:       1,
 		Note:         &newNote,
 	})
@@ -161,8 +185,8 @@ func Test_RequestJoin_AfterWithdrawTakesNewDetails(t *testing.T) {
 	if r2.Role != RoleDriver {
 		t.Errorf("role = %q, want driver", r2.Role)
 	}
-	if r2.SeatsOffered != 2 {
-		t.Errorf("seats = %d, want 2", r2.SeatsOffered)
+	if r2.SeatsOffered != 3 {
+		t.Errorf("seats = %d, want 3", r2.SeatsOffered)
 	}
 	if r2.Guests != 1 {
 		t.Errorf("guests = %d, want 1", r2.Guests)

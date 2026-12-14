@@ -1,5 +1,5 @@
 import {test, expect} from "@fixtures/index";
-import {uniqueOuting} from "@data/outings";
+import {defaultJoinRequest, uniqueOuting} from "@data/outings";
 import {JoinRequest, JoinRequestView} from "@api/types";
 
 const ids = (list: Array<JoinRequest | JoinRequestView>) => list.map((r) => r.id)
@@ -297,4 +297,34 @@ test.describe("membership: editing a pending request", () => {
         await expect(stranger.outings.editJoining(outing.id, {note: "i can be driver"}))
             .rejects.toMatchObject({httpStatus: 404})
     })
+})
+
+test.describe("joining as a driver: seats must cover the party plus one", ()=>{
+    const tooFewSeats= [
+        {seats_offered:1, guests:0},
+        {seats_offered:4, guests:3},
+    ]
+
+    for (const {seats_offered, guests} of tooFewSeats){
+        test(`a driver offering ${seats_offered} seats with ${guests} guests is refused`, async({createActor})=>{
+            const [host, driver] = await Promise.all([createActor(), createActor()])
+            const outing = await host.outings.create()
+            const req = driver.outings.joinRequest(outing.id, defaultJoinRequest({role:"driver",seats_offered, guests}))
+            await expect(req).rejects.toMatchObject({httpStatus:400})
+        })
+    }
+    const enoughSeats = [
+        {seats_offered: 2, guests: 0},
+        {seats_offered: 5, guests: 3},
+    ]
+    for (const {seats_offered, guests} of enoughSeats) {
+        test(`a driver offering ${seats_offered} seats with ${guests} guests can ask to join`, async ({createActor}) => {
+            const [host, driver] = await Promise.all([createActor(), createActor()])
+            const outing = await host.outings.create()
+
+            const jr = await driver.outings.joinRequest(outing.id, defaultJoinRequest({role: "driver", seats_offered, guests}))
+
+            expect(jr).toMatchObject({role: "driver", seats_offered, guests, status: "requested"})
+        })
+    }
 })

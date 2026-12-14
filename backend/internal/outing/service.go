@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -349,12 +350,17 @@ func validateJoinRequest(in JoinInput, o *Outing, hikerID uuid.UUID) error {
 	if in.Role == RoleRider && in.SeatsOffered != 0 {
 		return apperr.BadRequest("rider cannot offer seats", "rider cannot offer seats")
 	}
-	if in.Role == RoleDriver && in.SeatsOffered < 1 {
-		return apperr.BadRequest("driver needs to offer at least one seat", "one seat needs to be offered as driver")
-	}
+
 	if in.Guests < 0 || in.Guests > maxGuests {
 		return apperr.BadRequest("number of guests should be between 0-3", "guest count violation")
 	}
+	if in.Role == RoleDriver && in.SeatsOffered < in.Guests+2 {
+		return apperr.BadRequest(
+			fmt.Sprintf("as a driver, offer at least %d seats: one for you, one per guest, and one for another hiker. Or join as a rider.", in.Guests+2),
+			"driver seats do not cover own party plus one",
+		)
+	}
+
 	if o.Status != StatusOpen {
 		return apperr.Conflict("outing is not open", "outing closed or cancelled")
 	}
